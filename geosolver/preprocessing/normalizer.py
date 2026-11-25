@@ -35,10 +35,6 @@ def replace_symbols(text: str, rules: Rules) -> str:
     return text
 
 
-def replace_operators(text: str, rules: Rules) -> str:
-    return rules.operator_pattern.sub(lambda match: f" {rules.operator_words[match.group(1)]} ", text)
-
-
 def fix_spacing(text: str, rules: Rules) -> str:
     text = rules.unit_symbol_pattern.sub(lambda match: f" {rules.unit_symbol_words[match.group(1)]}", text)
     text = DIGIT_BEFORE_LETTER.sub(" ", text)

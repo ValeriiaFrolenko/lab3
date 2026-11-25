@@ -15,7 +15,6 @@
     }
   ],
   "symbol_words": {
-    "∠": "кут ",
     "△": "трикутник ",
     "Δ": "трикутник "
   },
@@ -36,10 +35,6 @@
   "homoglyph_context_stems": ["кут", "точк", "вершин", "сторон", "відрізк"],
   "max_entity_length": 4,
   "placeholder_format": "ENT{index}",
-  "operator_words": {
-    "=": "дорівнює",
-    "+": "плюс"
-  },
   "unit_symbols": {
     "°": "градусів"
   }

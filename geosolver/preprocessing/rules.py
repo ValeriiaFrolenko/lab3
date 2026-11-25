@@ -22,8 +22,7 @@ class Rules:
     homoglyph_single: re.Pattern
     entity_pattern: re.Pattern
     placeholder_format: str
-    operator_pattern: re.Pattern
-    operator_words: dict
+    placeholder_pattern: str
     unit_symbol_pattern: re.Pattern
     unit_symbol_words: dict
 
@@ -35,7 +34,7 @@ def load_rules(path: Path = DEFAULT_RULES_FILE) -> Rules:
     letters = "".join(homoglyphs)
     max_length = data["max_entity_length"]
     stems = "|".join(re.escape(stem) for stem in data["homoglyph_context_stems"])
-    operators = "|".join(re.escape(symbol) for symbol in data["operator_words"])
+    prefix, _, suffix = data["placeholder_format"].partition("{index}")
     unit_symbols = "".join(re.escape(symbol) for symbol in data["unit_symbols"])
     return Rules(
         char_map=data["char_map"],
@@ -51,8 +50,7 @@ def load_rules(path: Path = DEFAULT_RULES_FILE) -> Rules:
         ),
         entity_pattern=re.compile(rf"(?<!\w)[A-Z]{{1,{max_length}}}(?!\w)"),
         placeholder_format=data["placeholder_format"],
-        operator_pattern=re.compile(rf"\s*({operators})\s*"),
-        operator_words=data["operator_words"],
+        placeholder_pattern=re.escape(prefix) + r"\d+" + re.escape(suffix),
         unit_symbol_pattern=re.compile(rf"(?<=\d)\s*([{unit_symbols}])"),
         unit_symbol_words=data["unit_symbols"],
     )

@@ -1,0 +1,10 @@
+{
+  "angle_symbol": "∠",
+  "units": {
+    "см": "cm",
+    "градусів": "deg"
+  },
+  "angle_name_lengths": [1, 3],
+  "segment_name_lengths": [2],
+  "record_marker_format": "REC{index}"
+}

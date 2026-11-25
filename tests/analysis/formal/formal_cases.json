@@ -1,0 +1,240 @@
+[
+  {
+    "rule": "equality of segments in brackets and angle value (bank 1)",
+    "text": "Рівнобедрений трикутник ENT1 (ENT2 = ENT3). Визначте градусну міру кута ENT4, якщо ∠ENT5 = 40 градусів.",
+    "entities": {
+      "ENT1": "ABC",
+      "ENT2": "AB",
+      "ENT3": "BC",
+      "ENT4": "BAC",
+      "ENT5": "B"
+    },
+    "expected_text": "Рівнобедрений трикутник ENT1 (REC1). Визначте градусну міру кута ENT4, якщо REC2.",
+    "expected_equations": {
+      "REC1": {
+        "lhs": [
+          [
+            "segment",
+            "AB"
+          ]
+        ],
+        "rhs": [
+          [
+            "segment",
+            "BC"
+          ]
+        ]
+      },
+      "REC2": {
+        "lhs": [
+          [
+            "angle",
+            "B"
+          ]
+        ],
+        "rhs": [
+          [
+            "quantity",
+            40,
+            "deg"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "rule": "sum of angles (bank 2)",
+    "text": "Визначте градусну міру кута ENT1 трикутника ENT2, якщо ∠ENT3 + ∠ENT4 = 70 градусів.",
+    "entities": {
+      "ENT1": "B",
+      "ENT2": "ABC",
+      "ENT3": "A",
+      "ENT4": "C"
+    },
+    "expected_text": "Визначте градусну міру кута ENT1 трикутника ENT2, якщо REC1.",
+    "expected_equations": {
+      "REC1": {
+        "lhs": [
+          [
+            "angle",
+            "A"
+          ],
+          [
+            "angle",
+            "C"
+          ]
+        ],
+        "rhs": [
+          [
+            "quantity",
+            70,
+            "deg"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "rule": "name of the triangle right before the record stays in the text (bank 4)",
+    "text": "У трикутнику ENT1 ∠ENT2 = 65 градусів, ENT3 – бісектриса кута ENT4. Знайдіть градусну міру кута ENT5, якщо ∠ENT6 = 35 градусів.",
+    "entities": {
+      "ENT1": "ABC",
+      "ENT2": "A",
+      "ENT3": "BD",
+      "ENT4": "B",
+      "ENT5": "BCA",
+      "ENT6": "ABD"
+    },
+    "expected_text": "У трикутнику ENT1 REC1, ENT3 – бісектриса кута ENT4. Знайдіть градусну міру кута ENT5, якщо REC2.",
+    "expected_equations": {
+      "REC1": {
+        "lhs": [
+          [
+            "angle",
+            "A"
+          ]
+        ],
+        "rhs": [
+          [
+            "quantity",
+            65,
+            "deg"
+          ]
+        ]
+      },
+      "REC2": {
+        "lhs": [
+          [
+            "angle",
+            "ABD"
+          ]
+        ],
+        "rhs": [
+          [
+            "quantity",
+            35,
+            "deg"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "rule": "several records after a verb (bank 5)",
+    "text": "У трикутнику ENT1 задано ENT2 = 2 см, ∠ENT3 = 50 градусів, ∠ENT4 = 70 градусів. Визначте ENT5 (у см) за теоремою синусів.",
+    "entities": {
+      "ENT1": "ABC",
+      "ENT2": "AC",
+      "ENT3": "A",
+      "ENT4": "B",
+      "ENT5": "BC"
+    },
+    "expected_text": "У трикутнику ENT1 задано REC1, REC2, REC3. Визначте ENT5 (у см) за теоремою синусів.",
+    "expected_equations": {
+      "REC1": {
+        "lhs": [
+          [
+            "segment",
+            "AC"
+          ]
+        ],
+        "rhs": [
+          [
+            "quantity",
+            2,
+            "cm"
+          ]
+        ]
+      },
+      "REC2": {
+        "lhs": [
+          [
+            "angle",
+            "A"
+          ]
+        ],
+        "rhs": [
+          [
+            "quantity",
+            50,
+            "deg"
+          ]
+        ]
+      },
+      "REC3": {
+        "lhs": [
+          [
+            "angle",
+            "B"
+          ]
+        ],
+        "rhs": [
+          [
+            "quantity",
+            70,
+            "deg"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "rule": "records without spaces around the equals sign (bank 6)",
+    "text": "ENT1 – бісектриса трикутника ENT2, ENT3=6 см, ENT4=10 см.",
+    "entities": {
+      "ENT1": "BK",
+      "ENT2": "ABC",
+      "ENT3": "AB",
+      "ENT4": "BC"
+    },
+    "expected_text": "ENT1 – бісектриса трикутника ENT2, REC1, REC2.",
+    "expected_equations": {
+      "REC1": {
+        "lhs": [
+          [
+            "segment",
+            "AB"
+          ]
+        ],
+        "rhs": [
+          [
+            "quantity",
+            6,
+            "cm"
+          ]
+        ]
+      },
+      "REC2": {
+        "lhs": [
+          [
+            "segment",
+            "BC"
+          ]
+        ],
+        "rhs": [
+          [
+            "quantity",
+            10,
+            "cm"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "rule": "quantities in prose are not records",
+    "text": "Катети прямокутного трикутника дорівнюють 6 см і 8 см. Знайдіть довжину гіпотенузи.",
+    "entities": {},
+    "expected_text": "Катети прямокутного трикутника дорівнюють 6 см і 8 см. Знайдіть довжину гіпотенузи.",
+    "expected_equations": {}
+  },
+  {
+    "rule": "unit word outside a record is not a record (bank 5, second sentence)",
+    "text": "Визначте ENT5 (у см) за теоремою синусів.",
+    "entities": {
+      "ENT5": "BC"
+    },
+    "expected_text": "Визначте ENT5 (у см) за теоремою синусів.",
+    "expected_equations": {}
+  }
+]

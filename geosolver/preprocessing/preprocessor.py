@@ -23,6 +23,5 @@ class Preprocessor:
         text = normalizer.replace_symbols(text, rules)
         text = entities.fix_homoglyphs(text, rules)
         text, found = entities.extract_entities(text, rules)
-        text = normalizer.replace_operators(text, rules)
         text = normalizer.fix_spacing(text, rules)
         return PreprocessResult(text=text, entities=found)
