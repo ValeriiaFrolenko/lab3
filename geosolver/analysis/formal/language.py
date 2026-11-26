@@ -26,13 +26,14 @@ class RecordLanguage:
     start: str
     productions: tuple
 
-
-def load_language(path: Path = DEFAULT_LANGUAGE_FILE) -> RecordLanguage:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    return RecordLanguage(
-        tokens=tuple(TokenSpec(item["type"], item["pattern"], item["formal"]) for item in data["tokens"]),
-        start=data["grammar"]["start"],
-        productions=tuple(
-            Production(item["lhs"], tuple(item["rhs"]), item["action"]) for item in data["grammar"]["productions"]
-        ),
-    )
+    @classmethod
+    def load(cls, path: Path = DEFAULT_LANGUAGE_FILE) -> "RecordLanguage":
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        grammar = data["grammar"]
+        return cls(
+            tokens=tuple(TokenSpec(item["type"], item["pattern"], item["formal"]) for item in data["tokens"]),
+            start=grammar["start"],
+            productions=tuple(
+                Production(item["lhs"], tuple(item["rhs"]), item["action"]) for item in grammar["productions"]
+            ),
+        )

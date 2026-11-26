@@ -1,0 +1,13 @@
+{
+  "preprocessing": [
+    "normalize_characters",
+    "remove_service_phrases",
+    "replace_triangle_signs",
+    "fix_homoglyphs",
+    "extract_entities",
+    "normalize_units",
+    "fix_spacing"
+  ],
+  "analysis": ["@preprocessing", "extract_formal_records", "parse_udpipe"],
+  "udpipe_only": ["parse_udpipe"]
+}

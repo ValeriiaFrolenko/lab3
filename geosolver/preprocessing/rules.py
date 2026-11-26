@@ -14,6 +14,7 @@ class ServicePhrase:
 
 @dataclass(frozen=True)
 class Rules:
+    """Language-specific preprocessing data. All natural-language strings come from the JSON file."""
     char_map: dict
     service_phrases: tuple
     symbol_words: dict
@@ -22,35 +23,40 @@ class Rules:
     homoglyph_single: re.Pattern
     entity_pattern: re.Pattern
     placeholder_format: str
-    placeholder_pattern: str
     unit_symbol_pattern: re.Pattern
     unit_symbol_words: dict
 
+    @classmethod
+    def load(cls, path: Path = DEFAULT_RULES_FILE) -> "Rules":
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        letters = "".join(data["homoglyphs"])
+        longest = data["max_entity_length"]
+        return cls(
+            char_map=data["char_map"],
+            service_phrases=cls._service_phrases(data),
+            symbol_words=data["symbol_words"],
+            homoglyphs=data["homoglyphs"],
+            homoglyph_multi=re.compile(rf"(?<!\w)[A-Z{letters}]{{2,{longest}}}(?!\w)"),
+            homoglyph_single=cls._single_letter_pattern(data, letters),
+            entity_pattern=re.compile(rf"(?<!\w)[A-Z]{{1,{longest}}}(?!\w)"),
+            placeholder_format=data["placeholder_format"],
+            unit_symbol_pattern=cls._unit_pattern(data),
+            unit_symbol_words=data["unit_symbols"],
+        )
 
-def load_rules(path: Path = DEFAULT_RULES_FILE) -> Rules:
-    """Load language-specific preprocessing data. All natural-language strings live in the JSON file."""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    homoglyphs = data["homoglyphs"]
-    letters = "".join(homoglyphs)
-    max_length = data["max_entity_length"]
-    stems = "|".join(re.escape(stem) for stem in data["homoglyph_context_stems"])
-    prefix, _, suffix = data["placeholder_format"].partition("{index}")
-    unit_symbols = "".join(re.escape(symbol) for symbol in data["unit_symbols"])
-    return Rules(
-        char_map=data["char_map"],
-        service_phrases=tuple(
+    @staticmethod
+    def _service_phrases(data: dict) -> tuple:
+        return tuple(
             ServicePhrase(re.compile(item["pattern"], re.IGNORECASE), item.get("capitalize_group"))
             for item in data["service_phrases"]
-        ),
-        symbol_words=data["symbol_words"],
-        homoglyphs=homoglyphs,
-        homoglyph_multi=re.compile(rf"(?<!\w)[A-Z{letters}]{{2,{max_length}}}(?!\w)"),
-        homoglyph_single=re.compile(
-            rf"(?P<context>(?i:\b(?:{stems})\w*)\s+)(?P<letter>[{letters}])(?!\w)"
-        ),
-        entity_pattern=re.compile(rf"(?<!\w)[A-Z]{{1,{max_length}}}(?!\w)"),
-        placeholder_format=data["placeholder_format"],
-        placeholder_pattern=re.escape(prefix) + r"\d+" + re.escape(suffix),
-        unit_symbol_pattern=re.compile(rf"(?<=\d)\s*([{unit_symbols}])"),
-        unit_symbol_words=data["unit_symbols"],
-    )
+        )
+
+    @staticmethod
+    def _single_letter_pattern(data: dict, letters: str) -> re.Pattern:
+        stems = "|".join(re.escape(stem) for stem in data["homoglyph_context_stems"])
+        return re.compile(rf"(?P<context>(?i:\b(?:{stems})\w*)\s+)(?P<letter>[{letters}])(?!\w)")
+
+    @staticmethod
+    def _unit_pattern(data: dict) -> re.Pattern:
+        symbols = "".join(re.escape(symbol) for symbol in data["unit_symbols"])
+        return re.compile(rf"(?<=\d)\s*([{symbols}])")

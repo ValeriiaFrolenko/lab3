@@ -2,7 +2,7 @@ import pytest
 
 from geosolver.analysis.formal.language import Production, TokenSpec
 from geosolver.analysis.formal.lexer import Lexer
-from geosolver.analysis.formal.parser_builder import build_parser
+from geosolver.analysis.formal.parser_builder import GrammarTableBuilder
 from geosolver.errors import FormalSyntaxError, GrammarError
 
 TOKENS = (
@@ -42,9 +42,13 @@ CALCULATOR = (
 )
 
 
+def build(start, productions, terminals):
+    return GrammarTableBuilder(terminals, calculator_actions(), raise_error).build(start, productions)
+
+
 def parse_calculator(text):
     lexer = Lexer(TOKENS, {})
-    parser = build_parser("expr", CALCULATOR, lexer.formal_types, calculator_actions(), raise_error)
+    parser = build("expr", CALCULATOR, lexer.formal_types)
     return parser.parse(lexer.tokenize(text))
 
 
@@ -74,16 +78,16 @@ def test_ambiguous_grammar_is_rejected():
         Production("expr", ("NUMBER",), "number"),
     )
     with pytest.raises(GrammarError, match="ambiguous"):
-        build_parser("expr", productions, {"NUMBER", "PLUS"}, calculator_actions(), raise_error)
+        build("expr", productions, {"NUMBER", "PLUS"})
 
 
 def test_undefined_symbol_is_rejected():
     productions = (Production("expr", ("missing", "PLUS", "NUMBER"), "total"),)
     with pytest.raises(GrammarError, match="undefined symbol"):
-        build_parser("expr", productions, {"NUMBER", "PLUS"}, calculator_actions(), raise_error)
+        build("expr", productions, {"NUMBER", "PLUS"})
 
 
 def test_missing_action_is_rejected():
     productions = (Production("expr", ("NUMBER",), "absent"),)
     with pytest.raises(GrammarError, match="absent"):
-        build_parser("expr", productions, {"NUMBER"}, calculator_actions(), raise_error)
+        build("expr", productions, {"NUMBER"})

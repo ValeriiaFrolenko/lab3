@@ -1,7 +1,8 @@
 from geosolver.analysis.formal.actions import RawEquation, RawReference
 from geosolver.analysis.formal.vocabulary import Vocabulary
 from geosolver.errors import FormalSemanticError
-from geosolver.facts import Equation, Reference
+from geosolver.model.entities import EntityTable
+from geosolver.model.facts import Equation, Reference
 
 
 class SemanticAnalyzer:
@@ -13,16 +14,16 @@ class SemanticAnalyzer:
             "segment": vocabulary.segment_name_lengths,
         }
 
-    def resolve(self, raw: RawEquation, entities: dict) -> Equation:
+    def resolve(self, raw: RawEquation, entities: EntityTable) -> Equation:
         return Equation(
             lhs=tuple(self._resolve_term(term, entities) for term in raw.lhs),
             rhs=tuple(self._resolve_term(term, entities) for term in raw.rhs),
         )
 
-    def _resolve_term(self, term, entities: dict):
+    def _resolve_term(self, term, entities: EntityTable):
         if not isinstance(term, RawReference):
             return term
-        name = entities.get(term.placeholder)
+        name = entities.name_of(term.placeholder)
         if name is None:
             raise FormalSemanticError(f"Unknown entity {term.placeholder!r} (position {term.position})")
         if len(name) not in self._allowed_lengths[term.kind]:

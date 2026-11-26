@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from geosolver.analysis.formal.vocabulary import Vocabulary
 from geosolver.errors import FormalSyntaxError
-from geosolver.facts import Quantity
+from geosolver.model.facts import Quantity
 
 
 @dataclass(frozen=True)
@@ -19,10 +19,13 @@ class RawEquation:
     rhs: tuple
 
 
-def raise_syntax_error(token):
-    if token is None:
-        raise FormalSyntaxError("Unexpected end of record")
-    raise FormalSyntaxError(f"Unexpected token {token.value!r}", token.lexpos)
+class SyntaxErrorHandler:
+    """Called by the parser when a record does not match the grammar."""
+
+    def __call__(self, token):
+        if token is None:
+            raise FormalSyntaxError("Unexpected end of record")
+        raise FormalSyntaxError(f"Unexpected token {token.value!r}", token.lexpos)
 
 
 class RecordActions:
