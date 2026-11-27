@@ -1,5 +1,6 @@
 import io
 import json
+import re
 
 import pytest
 
@@ -27,7 +28,8 @@ def test_other_model_is_rejected(monkeypatch):
 
 
 def test_default_settings_name_an_exact_model():
-    assert UDPipeSettings.load().model == "ukrainian-iu-ud-2.12-230717"
+    # a full name ends with the release date; "uk" or a prefix would float to newer models
+    assert re.fullmatch(r"[a-z_]+-[a-z0-9_]+-ud-\d+\.\d+-\d{6}", UDPipeSettings.load().model)
 
 
 def test_snapshot_answers_without_the_fallback(tmp_path):

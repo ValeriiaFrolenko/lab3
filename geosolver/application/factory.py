@@ -26,7 +26,7 @@ class ApplicationFactory:
     pipelines.json; a name that starts with @ stands for another pipeline."""
 
     PIPELINES_FILE = Path(__file__).parents[1] / "pipeline" / "resources" / "pipelines.json"
-    SNAPSHOT_DIR = Path(__file__).parents[2] / "bank" / "conllu"
+    SNAPSHOT_DIR = Path(__file__).parents[2] / "data" / "udpipe_snapshot"
 
     def __init__(self, conllu_source: ConlluSource = None, cache_dir: str = "data/cache"):
         self._given_source = conllu_source

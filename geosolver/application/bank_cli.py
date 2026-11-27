@@ -32,6 +32,6 @@ class BankCli:
         parser.add_argument("--preprocess", action="store_true",
                             help="run preprocessing and formal record extraction before UDPipe")
         parser.add_argument("--snapshot", action="store_true",
-                            help="also save the markup of the analysis pipeline to bank/conllu")
+                            help="also save the markup of the analysis pipeline to data/udpipe_snapshot")
         parser.add_argument("--bank", default="bank/bank.xlsx", help="path to the problem bank")
         return parser.parse_args(argv)
