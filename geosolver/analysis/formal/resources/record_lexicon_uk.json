@@ -1,0 +1,40 @@
+{
+  "start": "chain",
+  "tokens": [
+    {
+      "kind": "prefix",
+      "pattern": "∠"
+    },
+    {
+      "kind": "name",
+      "pattern": "(?<![^\\W\\d_])(?:{entity})(?!\\w)"
+    },
+    {
+      "kind": "number",
+      "pattern": "\\d+(?:\\.\\d+)?"
+    },
+    {
+      "kind": "unit",
+      "pattern": "(?<!\\w)(?:{units})(?!\\w)"
+    },
+    {
+      "kind": "operator",
+      "pattern": "=",
+      "anchor": true
+    },
+    {
+      "kind": "contextual",
+      "pattern": "[:\\-–—]"
+    },
+    {
+      "kind": "operator",
+      "pattern": "[+−*·⋅×/√^²<>≤≥≠≈⊥∥]"
+    }
+  ],
+  "bare_number_followers": [
+    "і",
+    "й",
+    "та",
+    "а"
+  ]
+}

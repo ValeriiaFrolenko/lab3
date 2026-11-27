@@ -1,0 +1,30 @@
+// Formal records of Ukrainian problem statements. {entity} and {units} are substituted when loaded.
+chain: ratio ("=" ratio)+
+
+ratio: sum (":" sum)*
+
+sum: product (SIGN product)*
+
+product: factor                     -> single
+       | product _TIMES factor      -> times
+       | product "/" simple         -> quotient   // "1/2BC" is ambiguous, so it is rejected
+
+factor: simple                      -> single
+      | NUMBER atom                 -> scaled
+      | NUMBER atom UNIT            -> scaled_quantity
+
+simple: atom                        -> plain
+      | NUMBER                      -> number
+      | NUMBER UNIT                 -> quantity
+
+atom: "∠" NAME                 -> angle
+    | NAME                          -> segment
+    | "√" NUMBER               -> root
+
+NAME: /{entity}/
+UNIT: /{units}/
+NUMBER: /\d+(\.\d+)?/
+SIGN: "+" | "-" | "−" | "–" | "—"
+_TIMES: "*" | "·" | "⋅" | "×"
+
+%ignore /\s+/

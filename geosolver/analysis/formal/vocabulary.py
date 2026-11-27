@@ -10,8 +10,9 @@ DEFAULT_VOCABULARY_FILE = Path(__file__).parent / "resources" / "vocabulary_uk.j
 class Vocabulary:
     angle_symbol: str
     units: dict  # surface form -> canonical unit id
-    angle_name_lengths: frozenset
+    angle_name_lengths: frozenset  # allowed numbers of points
     segment_name_lengths: frozenset
+    symbols: dict  # reserved one-letter name -> kind of quantity
     record_marker_format: str
 
     @classmethod
@@ -22,10 +23,11 @@ class Vocabulary:
             units=data["units"],
             angle_name_lengths=frozenset(data["angle_name_lengths"]),
             segment_name_lengths=frozenset(data["segment_name_lengths"]),
+            symbols=data["symbols"],
             record_marker_format=data["record_marker_format"],
         )
 
     def substitutions(self, entity_pattern: str) -> dict:
-        """Values for the {name} placeholders used in the token patterns of the lexical table."""
+        """Values for the {name} placeholders used in the lexical table and in the grammar."""
         units = "|".join(re.escape(unit) for unit in sorted(self.units, key=len, reverse=True))
-        return {"angle_symbol": re.escape(self.angle_symbol), "entity": entity_pattern, "units": units}
+        return {"entity": entity_pattern, "units": units}

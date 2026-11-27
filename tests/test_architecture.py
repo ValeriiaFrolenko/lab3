@@ -9,12 +9,13 @@ MAX_CLASS_LINES = 150
 
 # Which components of the package a component may import. The errors module is allowed everywhere.
 # Steps of the pipeline (preprocessing, analysis.*) depend on the model and on the step interface only,
-# so no step can know another step.
+# so no step can know another step. The record engine depends on nothing, so it knows no record language.
 ALLOWED_DEPENDENCIES = {
     "model": set(),
     "pipeline": {"model"},
     "preprocessing": {"model", "pipeline"},
-    "analysis.formal": {"model", "pipeline"},
+    "analysis.formal.engine": set(),
+    "analysis.formal": {"model", "pipeline", "analysis.formal.engine"},
     "analysis.udpipe": {"model", "pipeline"},
     "bank": {"model", "pipeline"},
     "application": {"model", "pipeline", "preprocessing", "analysis.formal", "analysis.udpipe", "bank"},
@@ -31,7 +32,7 @@ def parse(path: Path) -> ast.Module:
 
 def component_of(module_name: str):
     parts = module_name.split(".")[1:]
-    for length in (2, 1):
+    for length in (3, 2, 1):
         candidate = ".".join(parts[:length])
         if candidate in ALLOWED_DEPENDENCIES:
             return candidate

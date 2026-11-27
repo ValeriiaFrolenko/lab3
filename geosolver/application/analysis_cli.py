@@ -11,6 +11,6 @@ class AnalysisCli:
             return 1
         state = ApplicationFactory().create_pipeline("analysis").run(text)
         print(f"Text sent to UDPipe: {state.text}")
-        print(f"Entities: {state.entities.names}")
-        print(f"Equations: {state.equations}")
+        print(f"Entities: {dict(state.entities.names)}")
+        print(f"Equations: {dict(state.equations)}")
         return 0

@@ -1,35 +1,41 @@
-from geosolver.analysis.formal.actions import RawEquation, RawReference
+import re
+from dataclasses import fields, is_dataclass, replace
+
+from geosolver.analysis.formal.actions import RawReference
 from geosolver.analysis.formal.vocabulary import Vocabulary
 from geosolver.errors import FormalSemanticError
 from geosolver.model.entities import EntityTable
-from geosolver.model.facts import Equation, Reference
+from geosolver.model.facts import Reference
+
+POINT = re.compile(r"[A-Z]")
 
 
 class SemanticAnalyzer:
     """Resolves placeholders to names and checks that every name can denote what the record says."""
 
     def __init__(self, vocabulary: Vocabulary):
-        self._allowed_lengths = {
+        self._symbols = vocabulary.symbols
+        self._allowed_points = {
             "angle": vocabulary.angle_name_lengths,
             "segment": vocabulary.segment_name_lengths,
         }
 
-    def resolve(self, raw: RawEquation, entities: EntityTable) -> Equation:
-        return Equation(
-            lhs=tuple(self._resolve_term(term, entities) for term in raw.lhs),
-            rhs=tuple(self._resolve_term(term, entities) for term in raw.rhs),
-        )
+    def resolve(self, value, entities: EntityTable):
+        if isinstance(value, RawReference):
+            return self._reference(value, entities)
+        if isinstance(value, tuple):
+            return tuple(self.resolve(item, entities) for item in value)
+        if is_dataclass(value):
+            changes = {item.name: self.resolve(getattr(value, item.name), entities) for item in fields(value)}
+            return replace(value, **changes)
+        return value
 
-    def _resolve_term(self, term, entities: EntityTable):
-        if not isinstance(term, RawReference):
-            return term
-        name = entities.name_of(term.placeholder)
+    def _reference(self, raw: RawReference, entities: EntityTable) -> Reference:
+        name = entities.name_of(raw.placeholder)
         if name is None:
-            raise FormalSemanticError(f"Unknown entity {term.placeholder!r} (position {term.position})")
-        if len(name) not in self._allowed_lengths[term.kind]:
-            raise FormalSemanticError(
-                f"{name!r} cannot be the name of an {term.kind} (position {term.position})"
-                if term.kind == "angle"
-                else f"{name!r} cannot be the name of a {term.kind} (position {term.position})"
-            )
-        return Reference(term.kind, name)
+            raise FormalSemanticError(f"Unknown entity {raw.placeholder!r} (position {raw.position})")
+        if raw.kind == "segment" and name in self._symbols:
+            return Reference(self._symbols[name], name)
+        if len(POINT.findall(name)) not in self._allowed_points[raw.kind]:
+            raise FormalSemanticError(f"{name!r} cannot name: {raw.kind} (position {raw.position})")
+        return Reference(raw.kind, name)

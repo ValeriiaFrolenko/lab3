@@ -1,4 +1,4 @@
-from geosolver.analysis.formal.extractor import FormalRecordExtractor
+from geosolver.analysis.formal.extractor import FormalExtractorBuilder, FormalRecordExtractor
 from geosolver.model.state import ProblemState
 from geosolver.pipeline.step import PipelineStep
 
@@ -10,7 +10,8 @@ class ExtractFormalRecords(PipelineStep):
     requires = frozenset({"text", "entities"})
     provides = frozenset({"text", "equations"})
 
-    def __init__(self):
+    def __init__(self, builder: FormalExtractorBuilder):
+        self._builder = builder
         self._extractors = {}
 
     def apply(self, state: ProblemState) -> ProblemState:
@@ -20,5 +21,5 @@ class ExtractFormalRecords(PipelineStep):
 
     def _extractor_for(self, entity_pattern: str) -> FormalRecordExtractor:
         if entity_pattern not in self._extractors:
-            self._extractors[entity_pattern] = FormalRecordExtractor(entity_pattern)
+            self._extractors[entity_pattern] = self._builder.build(entity_pattern)
         return self._extractors[entity_pattern]

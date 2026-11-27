@@ -3,8 +3,8 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Reference:
-    """A measurable object named in the problem: an angle or a segment length."""
-    kind: str  # "angle" or "segment"
+    """A measurable object named in the problem."""
+    kind: str  # "angle", "segment", "perimeter" or "area"
     name: str
 
 
@@ -15,7 +15,40 @@ class Quantity:
 
 
 @dataclass(frozen=True)
+class Root:
+    """Square root of a number."""
+    radicand: float
+
+
+@dataclass(frozen=True)
+class Negated:
+    operand: object
+
+
+@dataclass(frozen=True)
+class Sum:
+    terms: tuple
+
+
+@dataclass(frozen=True)
+class Product:
+    factors: tuple
+
+
+@dataclass(frozen=True)
+class Quotient:
+    numerator: object
+    denominator: object
+
+
+@dataclass(frozen=True)
+class Ratio:
+    """a : b : c. An equation of two ratios states a proportion."""
+    parts: tuple
+
+
+@dataclass(frozen=True)
 class Equation:
-    """Sum of terms = sum of terms. Terms are References or Quantities."""
-    lhs: tuple
-    rhs: tuple
+    """Expression = expression."""
+    lhs: object
+    rhs: object

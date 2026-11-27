@@ -2,38 +2,32 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_LANGUAGE_FILE = Path(__file__).parent / "resources" / "record_language.json"
+from geosolver.analysis.formal.engine.lexicon import TokenSpec
 
-
-@dataclass(frozen=True)
-class TokenSpec:
-    type: str
-    pattern: str
-    formal: bool  # formal tokens are fed to the parser, the others only separate records from prose
-
-
-@dataclass(frozen=True)
-class Production:
-    lhs: str
-    rhs: tuple
-    action: str  # name of the semantic action
+RESOURCES = Path(__file__).parent / "resources"
 
 
 @dataclass(frozen=True)
 class RecordLanguage:
-    """Lexical table and grammar of formal records, both given as data."""
-    tokens: tuple
+    """Grammar and lexical table of formal records, both given as data."""
+    grammar: str
     start: str
-    productions: tuple
+    tokens: tuple
+    bare_number_followers: tuple
 
     @classmethod
-    def load(cls, path: Path = DEFAULT_LANGUAGE_FILE) -> "RecordLanguage":
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
-        grammar = data["grammar"]
+    def load(cls, grammar_path: Path = RESOURCES / "records_uk.lark",
+             lexicon_path: Path = RESOURCES / "record_lexicon_uk.json") -> "RecordLanguage":
+        lexicon = json.loads(Path(lexicon_path).read_text(encoding="utf-8"))
         return cls(
-            tokens=tuple(TokenSpec(item["type"], item["pattern"], item["formal"]) for item in data["tokens"]),
-            start=grammar["start"],
-            productions=tuple(
-                Production(item["lhs"], tuple(item["rhs"]), item["action"]) for item in grammar["productions"]
-            ),
+            grammar=Path(grammar_path).read_text(encoding="utf-8"),
+            start=lexicon["start"],
+            tokens=tuple(TokenSpec(**item) for item in lexicon["tokens"]),
+            bare_number_followers=tuple(lexicon["bare_number_followers"]),
         )
+
+    def grammar_with(self, substitutions: dict) -> str:
+        grammar = self.grammar
+        for name, value in substitutions.items():
+            grammar = grammar.replace("{" + name + "}", value)
+        return grammar

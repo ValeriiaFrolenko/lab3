@@ -113,15 +113,15 @@ class NormalizeUnits(PipelineStep):
     name = "normalize_units"
     requires = frozenset({"text"})
     provides = frozenset({"text"})
-    DIGIT_BEFORE_LETTER = re.compile(r"(?<=\d)(?=[^\W\d_])")
 
     def __init__(self, rules: Rules):
         self._pattern = rules.unit_symbol_pattern
         self._words = rules.unit_symbol_words
+        self._digit_before_word = rules.digit_before_word
 
     def apply(self, state: ProblemState) -> ProblemState:
         text = self._pattern.sub(lambda match: f" {self._words[match.group(1)]}", state.text)
-        return state.with_values(text=self.DIGIT_BEFORE_LETTER.sub(" ", text))
+        return state.with_values(text=self._digit_before_word.sub(" ", text))
 
 
 class FixSpacing(PipelineStep):

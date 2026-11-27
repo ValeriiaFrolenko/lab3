@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field, fields, replace
+from types import MappingProxyType
 
 from geosolver.model.entities import EntityTable
 
@@ -9,10 +10,13 @@ class ProblemState:
     raw_text: str
     text: str
     entities: EntityTable | None = None
-    equations: dict = field(default_factory=dict)  # record marker -> Equation
+    equations: dict = field(default_factory=dict)  # record marker -> tuple of Equation, read only
     conllu: str | None = None
 
     INITIAL_FIELDS = frozenset({"raw_text", "text"})
+
+    def __post_init__(self):
+        object.__setattr__(self, "equations", MappingProxyType(dict(self.equations)))
 
     @classmethod
     def start(cls, raw_text: str) -> "ProblemState":

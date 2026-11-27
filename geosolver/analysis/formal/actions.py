@@ -1,8 +1,11 @@
 from dataclasses import dataclass
 
+from lark import Transformer
+
 from geosolver.analysis.formal.vocabulary import Vocabulary
-from geosolver.errors import FormalSyntaxError
-from geosolver.model.facts import Quantity
+from geosolver.model.facts import Equation, Negated, Product, Quantity, Quotient, Ratio, Root, Sum
+
+PLUS = "+"
 
 
 @dataclass(frozen=True)
@@ -13,50 +16,59 @@ class RawReference:
     position: int
 
 
-@dataclass(frozen=True)
-class RawEquation:
-    lhs: tuple
-    rhs: tuple
-
-
-class SyntaxErrorHandler:
-    """Called by the parser when a record does not match the grammar."""
-
-    def __call__(self, token):
-        if token is None:
-            raise FormalSyntaxError("Unexpected end of record")
-        raise FormalSyntaxError(f"Unexpected token {token.value!r}", token.lexpos)
-
-
-class RecordActions:
-    """Semantic actions of the record grammar. The grammar refers to them by name;
-    each action computes the attribute of the left-hand side from the attributes of the right-hand side."""
-
-    NAMES = ("equation", "start_sum", "append_term", "angle_reference", "segment_reference", "quantity", "number")
+class RecordActions(Transformer):
+    """Semantic actions of the record grammar: one method per rule or rule alias."""
 
     def __init__(self, vocabulary: Vocabulary):
-        self._vocabulary = vocabulary
+        super().__init__()
+        self._units = vocabulary.units
 
-    def as_dict(self) -> dict:
-        return {name: getattr(self, name) for name in self.NAMES}
+    def chain(self, sides):
+        """a = b = c states two equations: a = b and b = c."""
+        return tuple(Equation(left, right) for left, right in zip(sides, sides[1:]))
 
-    def equation(self, p):
-        p[0] = RawEquation(lhs=tuple(p[1]), rhs=tuple(p[3]))
+    def ratio(self, parts):
+        return parts[0] if len(parts) == 1 else Ratio(tuple(parts))
 
-    def start_sum(self, p):
-        p[0] = [p[1]]
+    def sum(self, items):
+        terms = [items[0]]
+        for sign, term in zip(items[1::2], items[2::2]):
+            terms.append(term if sign == PLUS else Negated(term))
+        return terms[0] if len(terms) == 1 else Sum(tuple(terms))
 
-    def append_term(self, p):
-        p[0] = p[1] + [p[3]]
+    def single(self, items):
+        return items[0]
 
-    def angle_reference(self, p):
-        p[0] = RawReference("angle", p[2], p.lexpos(2))
+    def times(self, items):
+        return Product((items[0], items[1]))
 
-    def segment_reference(self, p):
-        p[0] = RawReference("segment", p[1], p.lexpos(1))
+    def quotient(self, items):
+        return Quotient(items[0], items[1])
 
-    def quantity(self, p):
-        p[0] = Quantity(float(p[1]), self._vocabulary.units[p[2]])
+    def plain(self, items):
+        return items[0]
 
-    def number(self, p):
-        p[0] = Quantity(float(p[1]), None)
+    def number(self, items):
+        return Quantity(float(items[0]), None)
+
+    def quantity(self, items):
+        return Quantity(float(items[0]), self._units[str(items[1])])
+
+    def scaled(self, items):
+        return Product((Quantity(float(items[0]), None), items[1]))
+
+    def scaled_quantity(self, items):
+        return Product((Quantity(float(items[0]), self._units[str(items[2])]), items[1]))
+
+    def angle(self, items):
+        return self._reference("angle", items[0])
+
+    def segment(self, items):
+        return self._reference("segment", items[0])
+
+    def root(self, items):
+        return Root(float(items[0]))
+
+    @staticmethod
+    def _reference(kind: str, token) -> RawReference:
+        return RawReference(kind, str(token), token.start_pos)

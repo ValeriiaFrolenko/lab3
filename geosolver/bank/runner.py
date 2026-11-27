@@ -42,8 +42,8 @@ class BankRunner:
         lines = [f"=== {task.number}: {task.text}"]
         if state.entities is not None:
             lines += [
-                f"# entities: {state.entities.names}",
-                f"# equations: {state.equations}",
+                f"# entities: {dict(state.entities.names)}",
+                f"# equations: {dict(state.equations)}",
                 f"# sent to udpipe: {state.text}",
             ]
         return "\n".join(lines + [state.conllu])

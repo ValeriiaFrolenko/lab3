@@ -2,9 +2,16 @@ import json
 from functools import cached_property
 from pathlib import Path
 
+from geosolver.analysis.formal.actions import RecordActions
+from geosolver.analysis.formal.extractor import FormalExtractorBuilder
+from geosolver.analysis.formal.language import RecordLanguage
+from geosolver.analysis.formal.semantics import SemanticAnalyzer
 from geosolver.analysis.formal.step import ExtractFormalRecords
+from geosolver.analysis.formal.vocabulary import Vocabulary
 from geosolver.analysis.udpipe.cached_source import CachedConlluSource
 from geosolver.analysis.udpipe.rest_source import RestUDPipeSource
+from geosolver.analysis.udpipe.settings import UDPipeSettings
+from geosolver.analysis.udpipe.snapshot_source import SnapshotConlluSource
 from geosolver.analysis.udpipe.source import ConlluSource
 from geosolver.analysis.udpipe.step import ParseWithUDPipe
 from geosolver.errors import PipelineError
@@ -19,6 +26,7 @@ class ApplicationFactory:
     pipelines.json; a name that starts with @ stands for another pipeline."""
 
     PIPELINES_FILE = Path(__file__).parents[1] / "pipeline" / "resources" / "pipelines.json"
+    SNAPSHOT_DIR = Path(__file__).parents[2] / "bank" / "conllu"
 
     def __init__(self, conllu_source: ConlluSource = None, cache_dir: str = "data/cache"):
         self._given_source = conllu_source
@@ -26,6 +34,15 @@ class ApplicationFactory:
 
     def create_pipeline(self, name: str) -> Pipeline:
         return Pipeline(self._step(step_name) for step_name in self._step_names(name))
+
+    def create_snapshot_writer(self) -> ConlluSource:
+        """A source that saves its answers into the committed snapshot."""
+        return CachedConlluSource(RestUDPipeSource(UDPipeSettings.load()), self.SNAPSHOT_DIR)
+
+    def create_extractor_builder(self) -> FormalExtractorBuilder:
+        vocabulary = Vocabulary.load()
+        return FormalExtractorBuilder(
+            RecordLanguage.load(), vocabulary, RecordActions(vocabulary), SemanticAnalyzer(vocabulary))
 
     @cached_property
     def _definitions(self) -> dict:
@@ -37,7 +54,10 @@ class ApplicationFactory:
 
     @cached_property
     def _source(self) -> ConlluSource:
-        return self._given_source or CachedConlluSource(RestUDPipeSource(), Path(self._cache_dir))
+        if self._given_source is not None:
+            return self._given_source
+        cached = CachedConlluSource(RestUDPipeSource(UDPipeSettings.load()), Path(self._cache_dir))
+        return SnapshotConlluSource(cached, self.SNAPSHOT_DIR)
 
     def _step_names(self, name: str) -> list:
         if name not in self._definitions:
@@ -56,7 +76,7 @@ class ApplicationFactory:
             "extract_entities": lambda: preprocessing.ExtractEntities(self._rules),
             "normalize_units": lambda: preprocessing.NormalizeUnits(self._rules),
             "fix_spacing": preprocessing.FixSpacing,
-            "extract_formal_records": ExtractFormalRecords,
+            "extract_formal_records": lambda: ExtractFormalRecords(self.create_extractor_builder()),
             "parse_udpipe": lambda: ParseWithUDPipe(self._source),
         }
         if name not in builders:

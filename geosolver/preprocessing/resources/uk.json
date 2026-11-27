@@ -33,6 +33,7 @@
     "Х": "X"
   },
   "homoglyph_context_stems": ["кут", "точк", "вершин", "сторон", "відрізк"],
+  "point_index_characters": "0-9₀-₉",
   "max_entity_length": 4,
   "placeholder_format": "ENT{index}",
   "unit_symbols": {
