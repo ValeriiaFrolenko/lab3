@@ -1,0 +1,31 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = Точки ENT1 i ENT2 середини сторін ENT3 і ENT4 трикутник ENT5.
+1	Точки	точка	NOUN	Ncfpnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Plur	0	root	_	_
+2	ENT1	ENT1	X	X	Foreign=Yes	1	nmod	_	_
+3	i	i	CCONJ	Ccs	_	4	cc	_	_
+4	ENT2	ENT2	X	X	Foreign=Yes	2	conj	_	_
+5	середини	середина	NOUN	Ncfpnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Plur	1	nmod	_	_
+6	сторін	сторона	NOUN	Ncfpgn	Animacy=Inan|Case=Gen|Gender=Fem|Number=Plur	5	nmod	_	_
+7	ENT3	ENT3	X	X	Foreign=Yes	6	flat:title	_	_
+8	і	і	CCONJ	Ccs	_	9	cc	_	_
+9	ENT4	ENT4	X	X	Foreign=Yes	7	conj	_	_
+10	трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	5	conj	_	_
+11	ENT5	ENT5	X	X	Foreign=Yes	10	flat:title	_	SpaceAfter=No
+12	.	.	PUNCT	U	_	5	punct	_	_
+
+# sent_id = 2
+# text = Знайдіть сторону ENT6 трикутника, якщо REC1.
+1	Знайдіть	знайти	VERB	Vmem-2p	Aspect=Perf|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin	0	root	_	_
+2	сторону	сторона	NOUN	Ncfsan	Animacy=Inan|Case=Acc|Gender=Fem|Number=Sing	1	obj	_	_
+3	ENT6	ENT6	X	X	Foreign=Yes	2	flat:title	_	_
+4	трикутника	трикутник	NOUN	Ncmsgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Sing	3	nmod	_	SpaceAfter=No
+5	,	,	PUNCT	U	_	7	punct	_	_
+6	якщо	якщо	SCONJ	Css	_	7	mark	_	_
+7	REC1	REC1	X	X	Foreign=Yes	1	advcl	_	SpaceAfter=No
+8	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+

@@ -1,0 +1,30 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = Знайди медіану рівнобедреного трикутника, проведену до основи, якщо бічна сторона й основа відповідно дорівнюють 10 см і 16 см.
+1	Знайди	знайти	VERB	Vmem-2s	Aspect=Perf|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin	0	root	_	_
+2	медіану	медіана	NOUN	Ncfsan	Animacy=Inan|Case=Acc|Gender=Fem|Number=Sing	1	obj	_	_
+3	рівнобедреного	рівнобедрений	ADJ	Ao-msgf	Case=Gen|Gender=Masc|Number=Sing	4	amod	_	_
+4	трикутника	трикутник	NOUN	Ncmsgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Sing	2	nmod	_	SpaceAfter=No
+5	,	,	PUNCT	U	_	6	punct	_	_
+6	проведену	проведений	ADJ	Ap-fsas-ep	Aspect=Perf|Case=Acc|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	2	amod	_	_
+7	до	до	ADP	Spsg	Case=Gen	8	case	_	_
+8	основи	основа	NOUN	Ncfsgn	Animacy=Inan|Case=Gen|Gender=Fem|Number=Sing	6	obl	_	SpaceAfter=No
+9	,	,	PUNCT	U	_	16	punct	_	_
+10	якщо	якщо	SCONJ	Css	_	16	mark	_	_
+11	бічна	бічний	ADJ	Ao-fsns	Case=Nom|Gender=Fem|Number=Sing	12	amod	_	_
+12	сторона	сторона	NOUN	Ncfsnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Sing	16	nsubj	_	_
+13	й	й	CCONJ	Ccs	_	14	cc	_	_
+14	основа	основа	NOUN	Ncfsnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Sing	12	conj	_	_
+15	відповідно	відповідно	ADV	Rp	Degree=Pos	16	advmod	_	_
+16	дорівнюють	дорівнювати	VERB	Vmpip3p	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	1	advcl	_	_
+17	10	10	NUM	Mlc-a	Case=Acc|NumType=Card|Uninflect=Yes	18	nummod:gov	_	_
+18	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	16	obj	_	_
+19	і	і	CCONJ	Ccs	_	21	cc	_	_
+20	16	16	NUM	Mlc-a	Case=Acc|NumType=Card|Uninflect=Yes	21	nummod:gov	_	_
+21	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	18	conj	_	SpaceAfter=No
+22	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+

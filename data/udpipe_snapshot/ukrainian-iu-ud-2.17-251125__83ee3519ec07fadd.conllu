@@ -1,0 +1,43 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = ENT1 – бісектриса трикутника ENT2, REC1, REC2.
+1	ENT1	ENT1	X	X	Foreign=Yes	3	nsubj	_	_
+2	–	–	PUNCT	U	PunctType=Dash	3	punct	_	_
+3	бісектриса	бісектриса	NOUN	Ncfsnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Sing	0	root	_	_
+4	трикутника	трикутник	NOUN	Ncmsgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Sing	3	nmod	_	_
+5	ENT2	ENT2	X	X	Foreign=Yes	4	flat:title	_	SpaceAfter=No
+6	,	,	PUNCT	U	_	7	punct	_	_
+7	REC1	REC1	X	X	Foreign=Yes	5	conj	_	SpaceAfter=No
+8	,	,	PUNCT	U	_	9	punct	_	_
+9	REC2	REC2	X	X	Foreign=Yes	5	conj	_	SpaceAfter=No
+10	.	.	PUNCT	U	_	3	punct	_	_
+
+# sent_id = 2
+# text = Менший з відрізків, на які бісектриса ENT1 ділить сторону ENT5, дорівнює 3 см.
+1	Менший	менший	ADJ	Afcmsnf	Case=Nom|Degree=Cmp|Gender=Masc|Number=Sing	13	nsubj	_	_
+2	з	з	ADP	Spsg	Case=Gen	3	case	_	_
+3	відрізків	відрізок	NOUN	Ncmpgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur	1	nmod	_	SpaceAfter=No
+4	,	,	PUNCT	U	_	9	punct	_	_
+5	на	на	ADP	Spsa	Case=Acc	6	case	_	_
+6	які	який	DET	Pr---npaa	Animacy=Inan|Case=Acc|Number=Plur|PronType=Rel	9	obl	_	_
+7	бісектриса	бісектриса	NOUN	Ncfsnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Sing	9	nsubj	_	_
+8	ENT1	ENT1	X	X	Foreign=Yes	7	flat:title	_	_
+9	ділить	ділити	VERB	Vmpip3s	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	3	acl:relcl	_	_
+10	сторону	сторона	NOUN	Ncfsan	Animacy=Inan|Case=Acc|Gender=Fem|Number=Sing	9	obj	_	_
+11	ENT5	ENT5	X	X	Foreign=Yes	10	flat:title	_	SpaceAfter=No
+12	,	,	PUNCT	U	_	9	punct	_	_
+13	дорівнює	дорівнювати	VERB	Vmpip3s	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+14	3	3	NUM	Mlc-a	Case=Acc|NumType=Card|Uninflect=Yes	15	nummod	_	_
+15	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	13	obj	_	SpaceAfter=No
+16	.	.	PUNCT	U	_	13	punct	_	_
+
+# sent_id = 3
+# text = Знайдіть ENT5.
+1	Знайдіть	знайти	VERB	Vmem-2p	Aspect=Perf|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin	0	root	_	_
+2	ENT5	ENT5	X	X	Foreign=Yes	1	obj	_	SpaceAfter=No
+3	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+
