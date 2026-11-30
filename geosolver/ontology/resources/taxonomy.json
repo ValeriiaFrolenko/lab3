@@ -1,0 +1,57 @@
+{
+  "classes": {
+    "triangle": null,
+    "isosceles": "triangle",
+    "equilateral": "isosceles",
+    "right": "triangle"
+  },
+  "incompatible": [["right", "equilateral"]],
+  "triangle_sides": 3,
+  "kinds": {
+    "triangle": {"family": "figure", "measures": ["perimeter", "area"]},
+    "side": {"family": "segment", "measures": ["length"]},
+    "altitude": {"family": "segment", "measures": ["length"]},
+    "median": {"family": "segment", "measures": ["length"]},
+    "bisector": {"family": "segment", "measures": ["length"]},
+    "midline": {"family": "segment", "measures": ["length"]},
+    "part": {"family": "segment", "measures": ["length"]},
+    "segment": {"family": "segment", "measures": ["length"]},
+    "angle": {"family": "angle", "measures": ["degrees"]},
+    "point": {"family": "point", "measures": []},
+    "incircle": {"family": "circle", "measures": ["radius", "diameter"]},
+    "circumcircle": {"family": "circle", "measures": ["radius", "diameter"]}
+  },
+  "generic_kind": "segment",
+  "roles": {
+    "side": {"leg": "right", "hypotenuse": "right", "base": "isosceles", "lateral": "isosceles"},
+    "angle": {"exterior": null, "interior": null, "acute": null}
+  },
+  "unique_roles": {"side": ["hypotenuse", "base"]},
+  "naming_roles": ["exterior"],
+  "selectors": {
+    "smaller": "min",
+    "smallest": "min",
+    "larger": "max",
+    "largest": "max",
+    "third": "remaining",
+    "unknown": "remaining"
+  },
+  "relations": {
+    "drawn_to": {"subjects": ["altitude", "median", "bisector"], "objects": ["side"], "min": 1, "max": 1},
+    "divides": {"subjects": ["altitude", "median", "bisector"], "objects": ["side"], "min": 1, "max": 1},
+    "bisects": {"subjects": ["bisector"], "objects": ["angle"], "min": 1, "max": 1},
+    "adjacent_to": {"subjects": ["angle"], "objects": ["side"], "min": 1, "max": 1},
+    "between": {"subjects": ["angle"], "objects": ["side"], "min": 2, "max": 2},
+    "midpoint_of": {"subjects": ["point"], "objects": ["side"], "min": 1, "max": 1},
+    "part_of": {"subjects": ["part"], "objects": ["side"], "min": 1, "max": 1},
+    "min_of": {"subjects": ["*"], "objects": ["*"], "min": 2, "max": 3},
+    "max_of": {"subjects": ["*"], "objects": ["*"], "min": 2, "max": 3}
+  },
+  "constructions": {"midlines": "triangle"},
+  "reference_measures": {
+    "angle": "degrees",
+    "segment": "length",
+    "perimeter": "perimeter",
+    "area": "area"
+  }
+}

@@ -58,13 +58,14 @@ class ReplaceTriangleSigns(PipelineStep):
     provides = frozenset({"text"})
 
     def __init__(self, rules: Rules):
-        self._words = rules.symbol_words
+        self._signs = rules.triangle_signs
 
     def apply(self, state: ProblemState) -> ProblemState:
         text = state.text
-        for symbol, word in self._words.items():
-            text = text.replace(symbol, word)
-        return state.with_values(text=text)
+        return state.with_values(text=self._signs.pattern.sub(self._replace, text))
+
+    def _replace(self, match) -> str:
+        return self._signs.word_before(match.string[: match.start()])
 
 
 class FixHomoglyphs(PipelineStep):
@@ -78,16 +79,22 @@ class FixHomoglyphs(PipelineStep):
         self._mapping = rules.homoglyphs
         self._multi = rules.homoglyph_multi
         self._single = rules.homoglyph_single
+        self._conjunction = rules.latin_conjunction
+        self._conjunction_word = rules.conjunction_word
 
     def apply(self, state: ProblemState) -> ProblemState:
         text = self._multi.sub(self._convert_name, state.text)
-        return state.with_values(text=self._single.sub(self._convert_letter, text))
+        text = self._single.sub(self._convert_letter, text)
+        return state.with_values(text=self._conjunction.sub(self._convert_conjunction, text))
 
     def _convert_name(self, match) -> str:
         return "".join(self._mapping.get(char, char) for char in match.group())
 
     def _convert_letter(self, match) -> str:
         return match.group("context") + self._mapping[match.group("letter")]
+
+    def _convert_conjunction(self, match) -> str:
+        return match.group("left") + self._conjunction_word
 
 
 class ExtractEntities(PipelineStep):

@@ -4,17 +4,17 @@
 # newdoc
 # newpar
 # sent_id = 1
-# text = Точки ENT1 i ENT2 середини сторін ENT3 і ENT4 трикутник ENT5.
-1	Точки	точка	NOUN	Ncfpnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Plur	0	root	_	_
+# text = Точки ENT1 і ENT2 середини сторін ENT3 і ENT4 трикутника ENT5.
+1	Точки	точка	NOUN	Ncfpnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Plur	5	nsubj	_	_
 2	ENT1	ENT1	X	X	Foreign=Yes	1	nmod	_	_
-3	i	i	CCONJ	Ccs	_	4	cc	_	_
+3	і	і	CCONJ	Ccs	_	4	cc	_	_
 4	ENT2	ENT2	X	X	Foreign=Yes	2	conj	_	_
-5	середини	середина	NOUN	Ncfpnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Plur	1	nmod	_	_
+5	середини	середина	NOUN	Ncfpnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Plur	0	root	_	_
 6	сторін	сторона	NOUN	Ncfpgn	Animacy=Inan|Case=Gen|Gender=Fem|Number=Plur	5	nmod	_	_
 7	ENT3	ENT3	X	X	Foreign=Yes	6	flat:title	_	_
 8	і	і	CCONJ	Ccs	_	9	cc	_	_
 9	ENT4	ENT4	X	X	Foreign=Yes	7	conj	_	_
-10	трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	5	conj	_	_
+10	трикутника	трикутник	NOUN	Ncmsgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Sing	6	nmod	_	_
 11	ENT5	ENT5	X	X	Foreign=Yes	10	flat:title	_	SpaceAfter=No
 12	.	.	PUNCT	U	_	5	punct	_	_
 

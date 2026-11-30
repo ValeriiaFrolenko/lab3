@@ -24,3 +24,11 @@ class FormalSyntaxError(GeosolverError):
 
 class FormalSemanticError(GeosolverError):
     """A formal record is syntactically correct but has no valid geometric meaning."""
+
+
+class TaxonomyError(GeosolverError):
+    """The taxonomy given as data is defective, or a problem uses a concept the taxonomy does not have."""
+
+
+class BindingError(GeosolverError):
+    """An element of the problem cannot be identified, or the described facts contradict each other."""

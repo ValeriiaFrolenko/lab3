@@ -2,6 +2,7 @@ from dataclasses import dataclass, field, fields, replace
 from types import MappingProxyType
 
 from geosolver.model.entities import EntityTable
+from geosolver.model.statements import Problem
 
 
 @dataclass(frozen=True)
@@ -12,6 +13,7 @@ class ProblemState:
     entities: EntityTable | None = None
     equations: dict = field(default_factory=dict)  # record marker -> tuple of Equation, read only
     conllu: str | None = None
+    problem: Problem | None = None  # elements, facts and the query; unlike the fields above it has no producer yet
 
     INITIAL_FIELDS = frozenset({"raw_text", "text"})
 

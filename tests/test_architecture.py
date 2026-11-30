@@ -12,6 +12,8 @@ MAX_CLASS_LINES = 150
 # so no step can know another step. The record engine depends on nothing, so it knows no record language.
 ALLOWED_DEPENDENCIES = {
     "model": set(),
+    "ontology": set(),
+    "binding": {"model", "ontology"},
     "pipeline": {"model"},
     "preprocessing": {"model", "pipeline"},
     "analysis.formal.engine": set(),

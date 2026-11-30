@@ -36,7 +36,7 @@
   {
     "rule": "cyrillic look-alike names and triangle sign (bank 9)",
     "input": "Точки M i N середини сторін АВ і ВС ΔАВС. Знайдіть сторону АС трикутника, якщо MN=4см.",
-    "expected_text": "Точки ENT1 i ENT2 середини сторін ENT3 і ENT4 трикутник ENT5. Знайдіть сторону ENT6 трикутника, якщо ENT7=4 см.",
+    "expected_text": "Точки ENT1 і ENT2 середини сторін ENT3 і ENT4 трикутника ENT5. Знайдіть сторону ENT6 трикутника, якщо ENT7=4 см.",
     "expected_entities": {
       "ENT1": "M",
       "ENT2": "N",
@@ -106,6 +106,36 @@
       "ENT2": "A",
       "ENT3": "BC"
     }
+  },
+  {
+    "rule": "triangle sign after a preposition of place is the locative",
+    "input": "У △ABC AB = BC.",
+    "expected_text": "У трикутнику ENT1 ENT2 = ENT3.",
+    "expected_entities": {"ENT1": "ABC", "ENT2": "AB", "ENT3": "BC"}
+  },
+  {
+    "rule": "triangle sign after a noun that governs the genitive",
+    "input": "Знайдіть периметр △ABC.",
+    "expected_text": "Знайдіть периметр трикутника ENT1.",
+    "expected_entities": {"ENT1": "ABC"}
+  },
+  {
+    "rule": "triangle sign elsewhere is the nominative",
+    "input": "Нехай △ABC рівнобедрений.",
+    "expected_text": "Нехай трикутник ENT1 рівнобедрений.",
+    "expected_entities": {"ENT1": "ABC"}
+  },
+  {
+    "rule": "Latin i between two names is the conjunction",
+    "input": "Точки M i N лежать на AB.",
+    "expected_text": "Точки ENT1 і ENT2 лежать на ENT3.",
+    "expected_entities": {"ENT1": "M", "ENT2": "N", "ENT3": "AB"}
+  },
+  {
+    "rule": "Latin i that is not between names stays",
+    "input": "Нехай i = 5 см.",
+    "expected_text": "Нехай i = 5 см.",
+    "expected_entities": {}
   },
   {
     "rule": "equality without spaces is not rewritten",

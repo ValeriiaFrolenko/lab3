@@ -1,0 +1,387 @@
+[
+  {
+    "task": 1,
+    "text": "рівнобедрений трикутник ABC (AB = BC). Визначте градусну міру кута BAC, якщо ∠B = 40°",
+    "elements": [
+      {"id": "T", "kind": "triangle", "name": "ABC"},
+      {"id": "e1", "kind": "angle", "name": "BAC"}
+    ],
+    "facts": [
+      {"type": "class", "concept": "isosceles"},
+      {"type": "equation", "lhs": "seg:AB", "rhs": "seg:BC"},
+      {"type": "equation", "lhs": "ang:B", "rhs": {"q": 40, "u": "deg"}}
+    ],
+    "query": {"target": "e1", "measure": "degrees"},
+    "expected": {"elements": ["T", "angle:B", "e1", "side:AB", "side:BC"], "query": ["e1", "degrees"], "relations": [], "values": [], "equations": ["angle:B.degrees = 40 deg", "side:AB.length = side:BC.length"], "ratios": []}
+  },
+  {
+    "task": 2,
+    "text": "Визначте градусну міру кута B трикутника ABC, якщо ∠A + ∠C = 70°",
+    "elements": [
+      {"id": "T", "kind": "triangle", "name": "ABC"},
+      {"id": "e1", "kind": "angle", "name": "B"}
+    ],
+    "facts": [
+      {"type": "equation", "lhs": {"sum": ["ang:A", "ang:C"]}, "rhs": {"q": 70, "u": "deg"}}
+    ],
+    "query": {"target": "e1", "measure": "degrees"},
+    "expected": {"elements": ["T", "angle:A", "angle:C", "e1"], "query": ["e1", "degrees"], "relations": [], "values": [], "equations": ["angle:A.degrees + angle:C.degrees = 70 deg"], "ratios": []}
+  },
+  {
+    "task": 3,
+    "text": "Градусна міра зовнішнього кута A рівнобедреного трикутника ABC (AB = BC) становить 125°. Знайдіть градусну міру внутрішнього кута B",
+    "elements": [
+      {"id": "T", "kind": "triangle", "name": "ABC"},
+      {"id": "e1", "kind": "angle", "name": "A", "role": "exterior"},
+      {"id": "e2", "kind": "angle", "name": "B", "role": "interior"}
+    ],
+    "facts": [
+      {"type": "class", "concept": "isosceles"},
+      {"type": "equation", "lhs": "seg:AB", "rhs": "seg:BC"},
+      {"type": "value", "target": "e1", "measure": "degrees", "value": 125, "unit": "deg"}
+    ],
+    "query": {"target": "e2", "measure": "degrees"},
+    "expected": {"elements": ["T", "e1", "e2", "side:AB", "side:BC"], "query": ["e2", "degrees"], "relations": [], "values": [["e1", "degrees", 125, "deg"]], "equations": ["side:AB.length = side:BC.length"], "ratios": []}
+  },
+  {
+    "task": 4,
+    "text": "У трикутнику ABC ∠A = 65°, BD – бісектриса кута B. Знайдіть градусну міру кута BCA, якщо ∠ABD = 35°",
+    "elements": [
+      {"id": "T", "kind": "triangle", "name": "ABC"},
+      {"id": "e1", "kind": "bisector", "name": "BD"},
+      {"id": "e2", "kind": "angle", "name": "B"},
+      {"id": "e3", "kind": "angle", "name": "BCA"}
+    ],
+    "facts": [
+      {"type": "equation", "lhs": "ang:A", "rhs": {"q": 65, "u": "deg"}},
+      {"type": "equation", "lhs": "ang:ABD", "rhs": {"q": 35, "u": "deg"}},
+      {"type": "relation", "kind": "bisects", "subject": "e1", "objects": ["e2"]}
+    ],
+    "query": {"target": "e3", "measure": "degrees"},
+    "expected": {"elements": ["T", "angle:A", "angle:ABD", "e1", "e2", "e3"], "query": ["e3", "degrees"], "relations": [["bisects", "e1", ["e2"]]], "values": [], "equations": ["angle:A.degrees = 65 deg", "angle:ABD.degrees = 35 deg"], "ratios": []}
+  },
+  {
+    "task": 5,
+    "text": "У трикутнику ABC задано AC = 2 см, ∠A = 50°, ∠B = 70°. Визначте BC за теоремою синусів",
+    "elements": [
+      {"id": "T", "kind": "triangle", "name": "ABC"},
+      {"id": "e1", "kind": "side", "name": "BC"}
+    ],
+    "facts": [
+      {"type": "equation", "lhs": "seg:AC", "rhs": {"q": 2, "u": "cm"}},
+      {"type": "equation", "lhs": "ang:A", "rhs": {"q": 50, "u": "deg"}},
+      {"type": "equation", "lhs": "ang:B", "rhs": {"q": 70, "u": "deg"}}
+    ],
+    "query": {"target": "e1", "measure": "length"},
+    "expected": {"elements": ["T", "angle:A", "angle:B", "e1", "side:AC"], "query": ["e1", "length"], "relations": [], "values": [], "equations": ["angle:A.degrees = 50 deg", "angle:B.degrees = 70 deg", "side:AC.length = 2 cm"], "ratios": []}
+  },
+  {
+    "task": 6,
+    "text": "BK – бісектриса трикутника ABC, AB=6 см, BC=10 см. Менший з відрізків, на які бісектриса BK ділить сторону AC, дорівнює 3 см. Знайдіть AC",
+    "elements": [
+      {"id": "T", "kind": "triangle", "name": "ABC"},
+      {"id": "e1", "kind": "bisector", "name": "BK"},
+      {"id": "e2", "kind": "part", "selector": "smaller"},
+      {"id": "e3", "kind": "side", "name": "AC"}
+    ],
+    "facts": [
+      {"type": "equation", "lhs": "seg:AB", "rhs": {"q": 6, "u": "cm"}},
+      {"type": "equation", "lhs": "seg:BC", "rhs": {"q": 10, "u": "cm"}},
+      {"type": "relation", "kind": "divides", "subject": "e1", "objects": ["e3"]},
+      {"type": "relation", "kind": "part_of", "subject": "e2", "objects": ["e3"]},
+      {"type": "value", "target": "e2", "measure": "length", "value": 3, "unit": "cm"}
+    ],
+    "query": {"target": "e3", "measure": "length"},
+    "expected": {"elements": ["T", "e1", "e2", "e3", "e3.e1.1", "e3.e1.2", "side:AB", "side:BC"], "query": ["e3", "length"], "relations": [["divides", "e1", ["e3"]], ["part_of", "e2", ["e3"]], ["part_of", "e3.e1.1", ["e3"]], ["part_of", "e3.e1.2", ["e3"]], ["min_of", "e2", ["e3.e1.1", "e3.e1.2"]]], "values": [["e2", "length", 3, "cm"]], "equations": ["side:AB.length = 6 cm", "side:BC.length = 10 cm"], "ratios": []}
+  },
+  {
+    "task": 7,
+    "text": "Дві сторони трикутника дорівнюють 7 см і 11 см, а медіана, проведена до третьої сторони, дорівнює 6 см. Знайдіть третю сторону",
+    "elements": [
+      {"id": "e1", "kind": "side"},
+      {"id": "e2", "kind": "side"},
+      {"id": "e3", "kind": "median"},
+      {"id": "e4", "kind": "side", "selector": "third"},
+      {"id": "e5", "kind": "side", "selector": "third"}
+    ],
+    "facts": [
+      {"type": "value", "target": "e1", "measure": "length", "value": 7, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 11, "unit": "cm"},
+      {"type": "relation", "kind": "drawn_to", "subject": "e3", "objects": ["e4"]},
+      {"type": "value", "target": "e3", "measure": "length", "value": 6, "unit": "cm"}
+    ],
+    "query": {"target": "e5", "measure": "length"},
+    "expected": {"elements": ["T", "e1", "e2", "e3", "e4"], "query": ["e4", "length"], "relations": [["drawn_to", "e3", ["e4"]]], "values": [["e1", "length", 7, "cm"], ["e2", "length", 11, "cm"], ["e3", "length", 6, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 8,
+    "text": "Бічна сторона рівнобедреного трикутника дорівнює 29 см, а висота, проведена до основи, — 21 см. Знайди основу трикутника",
+    "elements": [
+      {"id": "e1", "kind": "side", "role": "lateral"},
+      {"id": "e2", "kind": "altitude"},
+      {"id": "e3", "kind": "side", "role": "base"},
+      {"id": "e4", "kind": "side", "role": "base"}
+    ],
+    "facts": [
+      {"type": "class", "concept": "isosceles"},
+      {"type": "relation", "kind": "drawn_to", "subject": "e2", "objects": ["e3"]},
+      {"type": "value", "target": "e1", "measure": "length", "value": 29, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 21, "unit": "cm"}
+    ],
+    "query": {"target": "e4", "measure": "length"},
+    "expected": {"elements": ["T", "e1", "e2", "e3"], "query": ["e3", "length"], "relations": [["drawn_to", "e2", ["e3"]]], "values": [["e1", "length", 29, "cm"], ["e2", "length", 21, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 9,
+    "text": "Точки M і N середини сторін AB і BC трикутника ABC. Знайдіть сторону AC трикутника, якщо MN = 4 см",
+    "elements": [
+      {"id": "T", "kind": "triangle", "name": "ABC"},
+      {"id": "e1", "kind": "point", "name": "M"},
+      {"id": "e2", "kind": "point", "name": "N"},
+      {"id": "e3", "kind": "side", "name": "AB"},
+      {"id": "e4", "kind": "side", "name": "BC"},
+      {"id": "e5", "kind": "side", "name": "AC"}
+    ],
+    "facts": [
+      {"type": "relation", "kind": "midpoint_of", "subject": "e1", "objects": ["e3"]},
+      {"type": "relation", "kind": "midpoint_of", "subject": "e2", "objects": ["e4"]},
+      {"type": "equation", "lhs": "seg:MN", "rhs": {"q": 4, "u": "cm"}}
+    ],
+    "query": {"target": "e5", "measure": "length"},
+    "expected": {"elements": ["T", "e1", "e2", "e3", "e4", "e5", "segment:MN"], "query": ["e5", "length"], "relations": [["midpoint_of", "e1", ["e3"]], ["midpoint_of", "e2", ["e4"]]], "values": [], "equations": ["segment:MN.length = 4 cm"], "ratios": []}
+  },
+  {
+    "task": 10,
+    "text": "Катети прямокутного трикутника дорівнюють 6 см і 8 см. Знайдіть довжину гіпотенузи",
+    "elements": [
+      {"id": "e1", "kind": "side", "role": "leg"},
+      {"id": "e2", "kind": "side", "role": "leg"},
+      {"id": "e3", "kind": "side", "role": "hypotenuse"}
+    ],
+    "facts": [
+      {"type": "class", "concept": "right"},
+      {"type": "value", "target": "e1", "measure": "length", "value": 6, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 8, "unit": "cm"}
+    ],
+    "query": {"target": "e3", "measure": "length"},
+    "expected": {"elements": ["T", "e1", "e2", "e3"], "query": ["e3", "length"], "relations": [], "values": [["e1", "length", 6, "cm"], ["e2", "length", 8, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 11,
+    "text": "Знайди периметр трикутника, якщо його сторони відносяться 2 : 3 : 4, а найменша сторона трикутника дорівнює 10 см",
+    "elements": [
+      {"id": "e1", "kind": "side"},
+      {"id": "e2", "kind": "side"},
+      {"id": "e3", "kind": "side"},
+      {"id": "e4", "kind": "side", "selector": "smallest"}
+    ],
+    "facts": [
+      {"type": "ratio", "elements": ["e1", "e2", "e3"], "parts": [2, 3, 4]},
+      {"type": "value", "target": "e4", "measure": "length", "value": 10, "unit": "cm"}
+    ],
+    "query": {"target": "T", "measure": "perimeter"},
+    "expected": {"elements": ["T", "e1", "e2", "e3"], "query": ["T", "perimeter"], "relations": [], "values": [["e1", "length", 10, "cm"]], "equations": [], "ratios": [[["e1", "e2", "e3"], [2, 3, 4]]]}
+  },
+  {
+    "task": 12,
+    "text": "Сторони трикутника дорівнюють 12 см, 8 см і 10 см. Знайти периметр трикутника, сторонами якого є середні лінії даного трикутника",
+    "elements": [
+      {"id": "e1", "kind": "side"},
+      {"id": "e2", "kind": "side"},
+      {"id": "e3", "kind": "side"},
+      {"id": "T2", "kind": "triangle", "triangle": "T2"}
+    ],
+    "facts": [
+      {"type": "value", "target": "e1", "measure": "length", "value": 12, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 8, "unit": "cm"},
+      {"type": "value", "target": "e3", "measure": "length", "value": 10, "unit": "cm"},
+      {"type": "construction", "triangle": "T2", "source": "T", "kind": "midlines"}
+    ],
+    "query": {"target": "T2", "measure": "perimeter"},
+    "expected": {"elements": ["T", "T2", "e1", "e2", "e3"], "query": ["T2", "perimeter"], "relations": [], "values": [["e1", "length", 12, "cm"], ["e2", "length", 8, "cm"], ["e3", "length", 10, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 13,
+    "text": "Площа трикутника дорівнює 45 см², а одна з його сторін – 18 см. Знайдіть висоту трикутника, проведену до цієї сторони",
+    "elements": [
+      {"id": "e1", "kind": "side"},
+      {"id": "e2", "kind": "altitude"}
+    ],
+    "facts": [
+      {"type": "value", "target": "T", "measure": "area", "value": 45, "unit": "cm2"},
+      {"type": "value", "target": "e1", "measure": "length", "value": 18, "unit": "cm"},
+      {"type": "relation", "kind": "drawn_to", "subject": "e2", "objects": [{"pointer": "side", "count": 1}]}
+    ],
+    "query": {"target": "e2", "measure": "length"},
+    "expected": {"elements": ["T", "e1", "e2"], "query": ["e2", "length"], "relations": [["drawn_to", "e2", ["e1"]]], "values": [["T", "area", 45, "cm2"], ["e1", "length", 18, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 14,
+    "text": "Знайди медіану рівнобедреного трикутника, проведену до основи, якщо бічна сторона й основа відповідно дорівнюють 10 см і 16 см",
+    "elements": [
+      {"id": "e1", "kind": "median"},
+      {"id": "e2", "kind": "side", "role": "base"},
+      {"id": "e3", "kind": "side", "role": "lateral"},
+      {"id": "e4", "kind": "side", "role": "base"}
+    ],
+    "facts": [
+      {"type": "class", "concept": "isosceles"},
+      {"type": "relation", "kind": "drawn_to", "subject": "e1", "objects": ["e2"]},
+      {"type": "value", "target": "e3", "measure": "length", "value": 10, "unit": "cm"},
+      {"type": "value", "target": "e4", "measure": "length", "value": 16, "unit": "cm"}
+    ],
+    "query": {"target": "e1", "measure": "length"},
+    "expected": {"elements": ["T", "e1", "e2", "e3"], "query": ["e1", "length"], "relations": [["drawn_to", "e1", ["e2"]]], "values": [["e3", "length", 10, "cm"], ["e2", "length", 16, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 15,
+    "text": "Катети прямокутного трикутника дорівнюють 4 см і 5 см. Знайдіть довжину медіани трикутника, що проведена до меншого катета",
+    "elements": [
+      {"id": "e1", "kind": "side", "role": "leg"},
+      {"id": "e2", "kind": "side", "role": "leg"},
+      {"id": "e3", "kind": "median"},
+      {"id": "e4", "kind": "side", "role": "leg", "selector": "smaller"}
+    ],
+    "facts": [
+      {"type": "class", "concept": "right"},
+      {"type": "value", "target": "e1", "measure": "length", "value": 4, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 5, "unit": "cm"},
+      {"type": "relation", "kind": "drawn_to", "subject": "e3", "objects": ["e4"]}
+    ],
+    "query": {"target": "e3", "measure": "length"},
+    "expected": {"elements": ["T", "e1", "e2", "e3"], "query": ["e3", "length"], "relations": [["drawn_to", "e3", ["e1"]]], "values": [["e1", "length", 4, "cm"], ["e2", "length", 5, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 16,
+    "text": "Одна зі сторін трикутника дорівнює 8 см, а висота, що проведена до неї, – 5 см. Знайдіть площу трикутника",
+    "elements": [
+      {"id": "e1", "kind": "side"},
+      {"id": "e2", "kind": "altitude"}
+    ],
+    "facts": [
+      {"type": "value", "target": "e1", "measure": "length", "value": 8, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 5, "unit": "cm"},
+      {"type": "relation", "kind": "drawn_to", "subject": "e2", "objects": [{"pointer": "side", "count": 1}]}
+    ],
+    "query": {"target": "T", "measure": "area"},
+    "expected": {"elements": ["T", "e1", "e2"], "query": ["T", "area"], "relations": [["drawn_to", "e2", ["e1"]]], "values": [["e1", "length", 8, "cm"], ["e2", "length", 5, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 17,
+    "text": "Знайти площу трикутника, сторони якого дорівнюють 13 см, 14 см, 15 см",
+    "elements": [
+      {"id": "e1", "kind": "side"},
+      {"id": "e2", "kind": "side"},
+      {"id": "e3", "kind": "side"}
+    ],
+    "facts": [
+      {"type": "value", "target": "e1", "measure": "length", "value": 13, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 14, "unit": "cm"},
+      {"type": "value", "target": "e3", "measure": "length", "value": 15, "unit": "cm"}
+    ],
+    "query": {"target": "T", "measure": "area"},
+    "expected": {"elements": ["T", "e1", "e2", "e3"], "query": ["T", "area"], "relations": [], "values": [["e1", "length", 13, "cm"], ["e2", "length", 14, "cm"], ["e3", "length", 15, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 18,
+    "text": "Дві сторони трикутника дорівнюють 9 см і 12 см, а кут між ними - 30°. Знайти площу трикутника",
+    "elements": [
+      {"id": "e1", "kind": "side"},
+      {"id": "e2", "kind": "side"},
+      {"id": "e3", "kind": "angle"}
+    ],
+    "facts": [
+      {"type": "value", "target": "e1", "measure": "length", "value": 9, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 12, "unit": "cm"},
+      {"type": "value", "target": "e3", "measure": "degrees", "value": 30, "unit": "deg"},
+      {"type": "relation", "kind": "between", "subject": "e3", "objects": [{"pointer": "side", "count": 2}]}
+    ],
+    "query": {"target": "T", "measure": "area"},
+    "expected": {"elements": ["T", "e1", "e2", "e3"], "query": ["T", "area"], "relations": [["between", "e3", ["e1", "e2"]]], "values": [["e1", "length", 9, "cm"], ["e2", "length", 12, "cm"], ["e3", "degrees", 30, "deg"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 19,
+    "text": "Знайдіть невідому сторону трикутника, якщо дві його сторони і кут між ними дорівнюють відповідно: 5 см, 7 см і 60°",
+    "elements": [
+      {"id": "e1", "kind": "side", "selector": "unknown"},
+      {"id": "e2", "kind": "side"},
+      {"id": "e3", "kind": "side"},
+      {"id": "e4", "kind": "angle"}
+    ],
+    "facts": [
+      {"type": "value", "target": "e2", "measure": "length", "value": 5, "unit": "cm"},
+      {"type": "value", "target": "e3", "measure": "length", "value": 7, "unit": "cm"},
+      {"type": "value", "target": "e4", "measure": "degrees", "value": 60, "unit": "deg"},
+      {"type": "relation", "kind": "between", "subject": "e4", "objects": [{"pointer": "side", "count": 2}]}
+    ],
+    "query": {"target": "e1", "measure": "length"},
+    "expected": {"elements": ["T", "e1", "e2", "e3", "e4"], "query": ["e1", "length"], "relations": [["between", "e4", ["e2", "e3"]]], "values": [["e2", "length", 5, "cm"], ["e3", "length", 7, "cm"], ["e4", "degrees", 60, "deg"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 20,
+    "text": "Катети прямокутного трикутника дорівнюють 6 см і 8 см. Знайдіть радіус вписаного кола",
+    "elements": [
+      {"id": "e1", "kind": "side", "role": "leg"},
+      {"id": "e2", "kind": "side", "role": "leg"},
+      {"id": "e3", "kind": "incircle"}
+    ],
+    "facts": [
+      {"type": "class", "concept": "right"},
+      {"type": "value", "target": "e1", "measure": "length", "value": 6, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 8, "unit": "cm"}
+    ],
+    "query": {"target": "e3", "measure": "radius"},
+    "expected": {"elements": ["T", "e1", "e2", "e3"], "query": ["e3", "radius"], "relations": [], "values": [["e1", "length", 6, "cm"], ["e2", "length", 8, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 21,
+    "text": "Сторони трикутника дорівнюють 13 см, 14 см і 15 см. Знайдіть радіус описаного кола",
+    "elements": [
+      {"id": "e1", "kind": "side"},
+      {"id": "e2", "kind": "side"},
+      {"id": "e3", "kind": "side"},
+      {"id": "e4", "kind": "circumcircle"}
+    ],
+    "facts": [
+      {"type": "value", "target": "e1", "measure": "length", "value": 13, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 14, "unit": "cm"},
+      {"type": "value", "target": "e3", "measure": "length", "value": 15, "unit": "cm"}
+    ],
+    "query": {"target": "e4", "measure": "radius"},
+    "expected": {"elements": ["T", "e1", "e2", "e3", "e4"], "query": ["e4", "radius"], "relations": [], "values": [["e1", "length", 13, "cm"], ["e2", "length", 14, "cm"], ["e3", "length", 15, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 22,
+    "text": "Катети прямокутного трикутника дорівнюють 5 см і 12 см. Знайдіть діаметр описаного кола",
+    "elements": [
+      {"id": "e1", "kind": "side", "role": "leg"},
+      {"id": "e2", "kind": "side", "role": "leg"},
+      {"id": "e3", "kind": "circumcircle"}
+    ],
+    "facts": [
+      {"type": "class", "concept": "right"},
+      {"type": "value", "target": "e1", "measure": "length", "value": 5, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "length", "value": 12, "unit": "cm"}
+    ],
+    "query": {"target": "e3", "measure": "diameter"},
+    "expected": {"elements": ["T", "e1", "e2", "e3"], "query": ["e3", "diameter"], "relations": [], "values": [["e1", "length", 5, "cm"], ["e2", "length", 12, "cm"]], "equations": [], "ratios": []}
+  },
+  {
+    "task": 23,
+    "text": "У прямокутному трикутнику катет дорівнює 6 см, а прилеглий до нього гострий кут – 60°. Знайдіть бісектрису цього кута",
+    "elements": [
+      {"id": "e1", "kind": "side", "role": "leg"},
+      {"id": "e2", "kind": "angle", "role": "acute"},
+      {"id": "e3", "kind": "bisector"}
+    ],
+    "facts": [
+      {"type": "class", "concept": "right"},
+      {"type": "value", "target": "e1", "measure": "length", "value": 6, "unit": "cm"},
+      {"type": "value", "target": "e2", "measure": "degrees", "value": 60, "unit": "deg"},
+      {"type": "relation", "kind": "adjacent_to", "subject": "e2", "objects": [{"pointer": "side", "count": 1}]},
+      {"type": "relation", "kind": "bisects", "subject": "e3", "objects": [{"pointer": "angle", "count": 1}]}
+    ],
+    "query": {"target": "e3", "measure": "length"},
+    "expected": {"elements": ["T", "e1", "e2", "e3"], "query": ["e3", "length"], "relations": [["adjacent_to", "e2", ["e1"]], ["bisects", "e3", ["e2"]]], "values": [["e1", "length", 6, "cm"], ["e2", "degrees", 60, "deg"]], "equations": [], "ratios": []}
+  }
+]
