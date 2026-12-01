@@ -11,7 +11,7 @@ class LayoutConstraints:
         self._problem = problem
         self._variables = ontology.variables
         self._index = ProblemIndex(problem)
-        self._relations = [item for _, item in self._index.relations("between", "adjacent_to", "part_of")]
+        self._relations = [item for _, item in self._index.relations("between", "adjacent_to", "part_of", "opposite_to")]
     def holds(self, layout: Layout) -> bool:
         return self._distinct(layout) and self._roles(layout) and all(self._relation(item, layout) for item in self._relations)
     def _distinct(self, layout: Layout) -> bool:
@@ -43,4 +43,6 @@ class LayoutConstraints:
             return subject[0] == objects[0]
         if relation.kind == "adjacent_to":
             return subject in Slots.endpoints(objects[0])
+        if relation.kind == "opposite_to":
+            return Slots.opposite(subject) == objects[0] or Slots.opposite(objects[0]) == subject
         return len(set(objects)) == 2 and subject == next(char for char in Slots.SIDES if char not in objects).upper()

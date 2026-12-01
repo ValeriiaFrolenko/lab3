@@ -2,7 +2,8 @@ from geosolver.analysis.extraction.conllu import Sentence, Token
 from geosolver.analysis.extraction.draft import ProblemDraft
 from geosolver.analysis.extraction.mentions import Mention
 from geosolver.analysis.extraction.rules.base import ExtractionRule
-from geosolver.model.statements import Relation
+from geosolver.model.statements import Relation, ValueFact
+from geosolver.model.facts import Quantity
 
 
 class DivideRule(ExtractionRule):
@@ -86,15 +87,27 @@ class DrawnToRule(ExtractionRule):
 
 
 class BisectsRule(ExtractionRule):
-    """"The bisector of angle B", "the bisector of this angle"."""
+    """"The bisector of angle B", "the bisector of this angle", "the bisector of the right angle"."""
 
     def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
         for bisector in [item for item in mentions.values() if item.kind == "bisector"]:
             angle = self.mention_child(sentence, bisector.token, mentions, ("nmod",), ("angle",))
             if angle is None:
                 continue
+            self._stated_value(sentence, angle, draft)
             objects = draft.target(sentence, angle.token, mentions, "angle")
             draft.facts.append(Relation("bisects", draft.one(bisector), tuple(objects)))
+
+    @staticmethod
+    def _stated_value(sentence: Sentence, angle: Mention, draft: ProblemDraft) -> None:
+        """"The right angle": the adjective states the measure of the angle, it does not name a role."""
+        for word in sentence.children(angle.token):
+            stated = draft.lexicon.get("angle_values", word.lemma)
+            if stated is None or word.relation != "amod":
+                continue
+            magnitude = draft.magnitudes(sentence, angle, {}, None)[0]
+            draft.facts.append(ValueFact(magnitude, Quantity(stated["value"], stated["unit"])))
+            draft.consume(word)
 
 
 class ParallelRule(ExtractionRule):
@@ -109,7 +122,28 @@ class ParallelRule(ExtractionRule):
             if head.kind == "midline":
                 self._direct(sentence, word, head, mentions, draft)
             elif head.kind == "side":
-                self._relative(sentence, word, head, draft)
+                line = self._governed(head, mentions, draft)
+                if line is not None:
+                    self._attached(word, line, head, mentions, draft)
+                elif self._is_relative(sentence, word, draft):
+                    self._relative(sentence, word, head, draft)
+
+    @staticmethod
+    def _governed(side: Mention, mentions: dict, draft: ProblemDraft) -> Mention | None:
+        """"The midline, parallel to the side 14 cm": UDPipe attaches the side noun to the midline as an
+        apposition or a modifier, so the apposition names the line the adjective describes."""
+        parent = mentions.get(side.token.head)
+        if parent is None or parent.kind != "midline" or side.token.relation == "nsubj":
+            return None
+        return parent
+
+    def _attached(self, word: Token, line: Mention, side: Mention, mentions: dict, draft: ProblemDraft) -> None:
+        draft.facts.append(Relation("parallel_to", draft.one(line), (draft.one(side),)))
+        draft.consume(word)
+
+    @staticmethod
+    def _is_relative(sentence: Sentence, word: Token, draft: ProblemDraft) -> bool:
+        return any(item.lemma == draft.lexicon["relative_pronoun"] for item in sentence.children(word))
 
     def _direct(self, sentence: Sentence, word: Token, line: Mention, mentions: dict, draft: ProblemDraft) -> None:
         targets = [item for item in sentence.children(word) if item.relation in ("obj", "obl", "iobj")]
@@ -158,6 +192,27 @@ class AngleLinkRule(ExtractionRule):
             objects = draft.target(sentence, target, mentions, "side")
             draft.facts.append(Relation("adjacent_to", draft.one(angle), tuple(objects)))
             draft.consume(word, sentence.preposition(target))
+
+
+class OppositeRule(ExtractionRule):
+    """"The side that lies opposite the angle", "the angle lying opposite the leg": the relative clause
+    states which element of the triangle the other one is opposite to."""
+
+    def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
+        preposition = draft.lexicon["opposite_preposition"]
+        for verb in [item for item in sentence.tokens if item.lemma in draft.lexicon["lie_words"]]:
+            target = self.child_with_preposition(sentence, verb, preposition)
+            subject = self._subject(verb, mentions)
+            if target is None or subject is None:
+                continue
+            objects = draft.target(sentence, target, mentions, mentions[target.index].kind if target.index in mentions else "side")
+            draft.facts.append(Relation("opposite_to", draft.one(subject), tuple(objects)))
+            draft.consume(verb, sentence.preposition(target))
+
+    def _subject(self, verb: Token, mentions: dict) -> Mention | None:
+        """The relative clause describes the noun it depends on ("the angle, that lies ...")."""
+        head = mentions.get(verb.head)
+        return head if head is not None else None
 
 
 class MidpointRule(ExtractionRule):

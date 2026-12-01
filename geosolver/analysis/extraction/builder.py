@@ -7,7 +7,7 @@ from geosolver.analysis.extraction.rules.figure import (
 from geosolver.analysis.extraction.rules.numbers import RatioRule
 from geosolver.analysis.extraction.rules.query import QueryRule
 from geosolver.analysis.extraction.rules.relations import (
-    AngleLinkRule, BisectsRule, DivideRule, DrawnToRule, MidpointRule, ParallelRule,
+    AngleLinkRule, BisectsRule, DivideRule, DrawnToRule, MidpointRule, OppositeRule, ParallelRule,
 )
 from geosolver.analysis.extraction.rules.values import ValueRule
 from geosolver.ontology.schema import ElementSchema
@@ -27,6 +27,6 @@ class FactExtractorBuilder:
         values = ValueRule(QuantityGroups(lexicon), self._reference_units)
         rules = (
             MidlinesRule(), TriangleRule(), AnglePlaceRule(), PartitiveRule(), DivideRule(), DrawnToRule(), BisectsRule(),
-            AngleLinkRule(), MidpointRule(), RatioRule(), values, ParallelRule(), QueryRule(), NamedElementRule(),
+            AngleLinkRule(), MidpointRule(), OppositeRule(), RatioRule(), values, ParallelRule(), QueryRule(), NamedElementRule(),
         )
         return FactExtractor(lexicon, self._schema, rules)
