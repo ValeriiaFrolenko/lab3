@@ -1,0 +1,27 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = Знайдіть площу прямокутного трикутника, гіпотенуза якого дорівнює 10 см, а один з катетів — 6 см.
+1	Знайдіть	знайти	VERB	Vmem-2p	Aspect=Perf|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin	0	root	_	_
+2	площу	площа	NOUN	Ncfsan	Animacy=Inan|Case=Acc|Gender=Fem|Number=Sing	1	obj	_	_
+3	прямокутного	прямокутний	ADJ	Ao-msgf	Case=Gen|Gender=Masc|Number=Sing	4	amod	_	_
+4	трикутника	трикутник	NOUN	Ncmsgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Sing	2	nmod	_	SpaceAfter=No
+5	,	,	PUNCT	U	_	8	punct	_	_
+6	гіпотенуза	гіпотенуза	NOUN	Ncfsnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Sing	8	nsubj	_	_
+7	якого	який	DET	Pr--m-sga	Case=Gen|Gender=Masc|Number=Sing|PronType=Rel	6	nmod	_	_
+8	дорівнює	дорівнювати	VERB	Vmpip3s	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	4	acl:relcl	_	_
+9	10	10	NUM	Mlc-a	Case=Acc|NumType=Card|Uninflect=Yes	10	nummod:gov	_	_
+10	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	8	obj	_	SpaceAfter=No
+11	,	,	PUNCT	U	_	18	punct	_	_
+12	а	а	CCONJ	Ccs	_	18	cc	_	_
+13	один	один	DET	Pi--m-sna	Case=Nom|Gender=Masc|Number=Sing|PronType=Ind	18	nsubj	_	_
+14	з	з	ADP	Spsg	Case=Gen	15	case	_	_
+15	катетів	катет	NOUN	Ncmpgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur	13	nmod	_	_
+16	—	—	PUNCT	U	PunctType=Dash	18	punct	_	_
+17	6	6	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	18	nummod:gov	_	_
+18	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	8	conj	_	SpaceAfter=No
+19	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+
