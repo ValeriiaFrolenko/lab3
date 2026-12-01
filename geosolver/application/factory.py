@@ -2,6 +2,8 @@ import json
 from functools import cached_property
 from pathlib import Path
 
+from geosolver.analysis.extraction.builder import FactExtractorBuilder
+from geosolver.analysis.extraction.step import ExtractFacts
 from geosolver.analysis.formal.actions import RecordActions
 from geosolver.analysis.formal.extractor import FormalExtractorBuilder
 from geosolver.analysis.formal.language import RecordLanguage
@@ -14,11 +16,16 @@ from geosolver.analysis.udpipe.settings import UDPipeSettings
 from geosolver.analysis.udpipe.snapshot_source import SnapshotConlluSource
 from geosolver.analysis.udpipe.source import ConlluSource
 from geosolver.analysis.udpipe.step import ParseWithUDPipe
+from geosolver.binding.binder import Binder
+from geosolver.binding.step import BindElements
 from geosolver.errors import PipelineError
+from geosolver.ontology.ontology import Ontology
 from geosolver.pipeline.pipeline import Pipeline
 from geosolver.pipeline.step import PipelineStep
 from geosolver.preprocessing import steps as preprocessing
 from geosolver.preprocessing.rules import Rules
+from geosolver.solving.solver import Solver
+from geosolver.solving.step import SolveProblem
 
 
 class ApplicationFactory:
@@ -43,6 +50,15 @@ class ApplicationFactory:
         vocabulary = Vocabulary.load()
         return FormalExtractorBuilder(
             RecordLanguage.load(), vocabulary, RecordActions(vocabulary), SemanticAnalyzer(vocabulary))
+
+    def create_fact_extractor_step(self) -> ExtractFacts:
+        vocabulary = Vocabulary.load()
+        builder = FactExtractorBuilder(self._ontology.schema, vocabulary.units, vocabulary.reference_units)
+        return ExtractFacts(builder.build())
+
+    @cached_property
+    def _ontology(self) -> Ontology:
+        return Ontology.load()
 
     @cached_property
     def _definitions(self) -> dict:
@@ -78,6 +94,9 @@ class ApplicationFactory:
             "fix_spacing": preprocessing.FixSpacing,
             "extract_formal_records": lambda: ExtractFormalRecords(self.create_extractor_builder()),
             "parse_udpipe": lambda: ParseWithUDPipe(self._source),
+            "extract_facts": self.create_fact_extractor_step,
+            "bind_elements": lambda: BindElements(Binder(self._ontology)),
+            "solve_problem": lambda: SolveProblem(Solver(self._ontology)),
         }
         if name not in builders:
             raise PipelineError(f"Unknown step {name!r}")

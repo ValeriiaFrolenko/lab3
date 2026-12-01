@@ -12,7 +12,14 @@
     "м²": "m2",
     "градус": "deg",
     "градуси": "deg",
+    "градуса": "deg",
     "градусів": "deg"
+  },
+  "reference_units": {
+    "angle": ["deg"],
+    "segment": ["mm", "cm", "dm", "m", "km"],
+    "perimeter": ["mm", "cm", "dm", "m", "km"],
+    "area": ["mm2", "cm2", "dm2", "m2"]
   },
   "angle_name_lengths": [
     1,

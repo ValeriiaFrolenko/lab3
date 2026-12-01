@@ -111,25 +111,37 @@
     "rule": "triangle sign after a preposition of place is the locative",
     "input": "У △ABC AB = BC.",
     "expected_text": "У трикутнику ENT1 ENT2 = ENT3.",
-    "expected_entities": {"ENT1": "ABC", "ENT2": "AB", "ENT3": "BC"}
+    "expected_entities": {
+      "ENT1": "ABC",
+      "ENT2": "AB",
+      "ENT3": "BC"
+    }
   },
   {
     "rule": "triangle sign after a noun that governs the genitive",
     "input": "Знайдіть периметр △ABC.",
     "expected_text": "Знайдіть периметр трикутника ENT1.",
-    "expected_entities": {"ENT1": "ABC"}
+    "expected_entities": {
+      "ENT1": "ABC"
+    }
   },
   {
     "rule": "triangle sign elsewhere is the nominative",
     "input": "Нехай △ABC рівнобедрений.",
     "expected_text": "Нехай трикутник ENT1 рівнобедрений.",
-    "expected_entities": {"ENT1": "ABC"}
+    "expected_entities": {
+      "ENT1": "ABC"
+    }
   },
   {
     "rule": "Latin i between two names is the conjunction",
     "input": "Точки M i N лежать на AB.",
     "expected_text": "Точки ENT1 і ENT2 лежать на ENT3.",
-    "expected_entities": {"ENT1": "M", "ENT2": "N", "ENT3": "AB"}
+    "expected_entities": {
+      "ENT1": "M",
+      "ENT2": "N",
+      "ENT3": "AB"
+    }
   },
   {
     "rule": "Latin i that is not between names stays",
@@ -146,6 +158,93 @@
       "ENT2": "BC",
       "ENT3": "A",
       "ENT4": "C"
+    }
+  },
+  {
+    "rule": "angle sign is a context for a cyrillic letter",
+    "input": "∠ А, ∠С.",
+    "expected_text": "∠ ENT1, ∠ENT2.",
+    "expected_entities": {
+      "ENT1": "A",
+      "ENT2": "C"
+    }
+  },
+  {
+    "rule": "closed list of points",
+    "input": "Точки М, N і К.",
+    "expected_text": "Точки ENT1, ENT2 і ENT3.",
+    "expected_entities": {
+      "ENT1": "M",
+      "ENT2": "N",
+      "ENT3": "K"
+    }
+  },
+  {
+    "rule": "closed list of angles",
+    "input": "Кути А, В і С гострі.",
+    "expected_text": "Кути ENT1, ENT2 і ENT3 гострі.",
+    "expected_entities": {
+      "ENT1": "A",
+      "ENT2": "B",
+      "ENT3": "C"
+    }
+  },
+  {
+    "rule": "capital preposition after a comma is not a point",
+    "input": "Дано кут А, В трикутнику все відомо.",
+    "expected_text": "Дано кут ENT1, В трикутнику все відомо.",
+    "expected_entities": {
+      "ENT1": "A"
+    }
+  },
+  {
+    "rule": "letters without geometric context stay",
+    "input": "А і В відомі.",
+    "expected_text": "А і В відомі.",
+    "expected_entities": {}
+  },
+  {
+    "rule": "list of three numbers keeps commas",
+    "input": "Числа 13,14,15 см.",
+    "expected_text": "Числа 13,14,15 см.",
+    "expected_entities": {}
+  },
+  {
+    "rule": "decimal commas next to a conjunction",
+    "input": "Дорівнюють 3,4 і 5,5 см.",
+    "expected_text": "Дорівнюють 3.4 і 5.5 см.",
+    "expected_entities": {}
+  },
+  {
+    "rule": "caret square unit",
+    "input": "Площа 24 см^2.",
+    "expected_text": "Площа 24 см².",
+    "expected_entities": {}
+  },
+  {
+    "rule": "digit square unit",
+    "input": "Площа 24см2, а не більше",
+    "expected_text": "Площа 24 см², а не більше",
+    "expected_entities": {}
+  },
+  {
+    "rule": "word square unit",
+    "input": "Площа 24 кв. см.",
+    "expected_text": "Площа 24 см².",
+    "expected_entities": {}
+  },
+  {
+    "rule": "numbered figure reference",
+    "input": "Сторона 3 см (рис. 12). Далі (Див. рис. 5.1) все.",
+    "expected_text": "Сторона 3 см. Далі все.",
+    "expected_entities": {}
+  },
+  {
+    "rule": "increment character as triangle sign",
+    "input": "Периметр ∆ABC.",
+    "expected_text": "Периметр трикутника ENT1.",
+    "expected_entities": {
+      "ENT1": "ABC"
     }
   }
 ]

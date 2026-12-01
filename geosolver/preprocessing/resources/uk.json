@@ -7,7 +7,7 @@
   },
   "service_phrases": [
     {
-      "pattern": "\\s*\\(\\s*див\\.\\s*рис(?:унок|\\.)\\s*\\)"
+      "pattern": "\\s*\\(\\s*(?:див\\.\\s*)?(?:рисунок|рис\\.|мал\\.|малюнок)(?:\\s*\\d+(?:\\.\\d+)*)?\\s*\\)"
     },
     {
       "pattern": "(?:^|(?<=[.!?] ))На рисунку (?:зображено|показано)\\s+(?P<next>\\w)",
@@ -15,7 +15,7 @@
     }
   ],
   "triangle_signs": {
-    "symbols": "△Δ",
+    "symbols": "△Δ∆▲",
     "default": "трикутник ",
     "forms": [
       {"before": "(?:(?:^|\\s)(?:у|в|У)|(?:^|[.!?]\\s)В)\\s*$", "word": "трикутнику "},
@@ -42,9 +42,16 @@
     "Х": "X"
   },
   "homoglyph_context_stems": ["кут", "точк", "вершин", "сторон", "відрізк"],
+  "homoglyph_context_signs": "∠",
+  "list_conjunctions": ["і", "й", "та"],
   "point_index_characters": "0-9₀-₉",
   "max_entity_length": 4,
   "placeholder_format": "ENT{index}",
+  "area_units": [
+    {"pattern": "(?<![^\\W\\d_])кв\\.\\s*(мм|см|дм|км|м)(?!\\w)", "replacement": "\\1²"},
+    {"pattern": "(?<![^\\W\\d_])(мм|см|дм|км|м)\\^?2(?![\\w.])", "replacement": "\\1²"},
+    {"pattern": "(?<![^\\W\\d_])(мм|см|дм|км|м)\\^?2(?=\\.(?!\\d))", "replacement": "\\1²"}
+  ],
   "unit_symbols": {
     "°": "градусів"
   }

@@ -9,5 +9,7 @@
     "fix_spacing"
   ],
   "analysis": ["@preprocessing", "extract_formal_records", "parse_udpipe"],
+  "extraction": ["@analysis", "extract_facts", "bind_elements"],
+  "solve": ["@extraction", "solve_problem"],
   "udpipe_only": ["parse_udpipe"]
 }

@@ -10,15 +10,17 @@ MAX_CLASS_LINES = 150
 ALLOWED_DEPENDENCIES = {
     "model": set(),
     "ontology": set(),
-    "binding": {"model", "ontology"},
-    "solving": {"model", "ontology"},
+    "binding": {"model", "ontology", "pipeline"},
+    "solving": {"model", "ontology", "pipeline"},
     "pipeline": {"model"},
     "preprocessing": {"model", "pipeline"},
     "analysis.formal.engine": set(),
     "analysis.formal": {"model", "pipeline", "analysis.formal.engine"},
     "analysis.udpipe": {"model", "pipeline"},
+    "analysis.extraction": {"model", "ontology", "pipeline"},
     "bank": {"model", "pipeline"},
-    "application": {"model", "pipeline", "preprocessing", "analysis.formal", "analysis.udpipe", "bank"},
+    "application": {"model", "ontology", "binding", "solving", "pipeline", "preprocessing", "analysis.formal",
+                    "analysis.udpipe", "analysis.extraction", "bank"},
 }
 def source_files():
     return sorted(path for path in PACKAGE.rglob("*.py") if path.name != "__init__.py")

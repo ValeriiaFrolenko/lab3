@@ -1,0 +1,72 @@
+{
+  "elements": {
+    "трикутник": {"kind": "triangle"},
+    "сторона": {"kind": "side"},
+    "катет": {"kind": "side", "role": "leg"},
+    "гіпотенуза": {"kind": "side", "role": "hypotenuse"},
+    "основа": {"kind": "side", "role": "base"},
+    "кут": {"kind": "angle"},
+    "висота": {"kind": "altitude"},
+    "медіана": {"kind": "median"},
+    "бісектриса": {"kind": "bisector"},
+    "точка": {"kind": "point"},
+    "відрізок": {"kind": "segment"},
+    "лінія": {"kind": "segment"},
+    "коло": {"kind": null}
+  },
+  "measures": {
+    "периметр": "perimeter",
+    "площа": "area",
+    "радіус": "radius",
+    "діаметр": "diameter"
+  },
+  "transparent_nouns": ["довжина", "міра", "величина"],
+  "partitive_heads": ["один", "менший", "більший", "найменший", "найбільший"],
+  "classes": {
+    "рівнобедрений": "isosceles",
+    "рівносторонній": "equilateral",
+    "прямокутний": "right"
+  },
+  "roles": {
+    "бічний": "lateral",
+    "зовнішній": "exterior",
+    "внутрішній": "interior",
+    "гострий": "acute"
+  },
+  "selectors": {
+    "менший": "smaller",
+    "найменший": "smallest",
+    "більший": "larger",
+    "найбільший": "largest",
+    "третій": "third",
+    "невідомий": "unknown"
+  },
+  "kind_modifiers": {
+    "коло": {"вписаний": "incircle", "описаний": "circumcircle"},
+    "лінія": {"середній": "midline"}
+  },
+  "part_noun_kind": "part",
+  "cardinals": {"один": 1, "два": 2, "три": 3},
+  "anaphoric_determiners": ["цей"],
+  "anaphoric_pronouns": ["він", "вона", "воно", "вони"],
+  "neutral_modifiers": ["даний", "градусний"],
+  "neutral_determiners": ["його", "який", "що"],
+  "query_verbs": ["знайти", "визначити", "обчислити"],
+  "value_verbs": ["дорівнювати", "становити", "задати", "бути"],
+  "ratio_verbs": ["відноситися"],
+  "draw_words": ["провести", "проведений"],
+  "divide_verbs": ["ділити"],
+  "adjacent_words": ["прилеглий"],
+  "midpoint_nouns": ["середина"],
+  "partitive_prepositions": ["з", "зі", "із"],
+  "relative_pronoun": "який",
+  "drawn_to_preposition": "до",
+  "between_preposition": "між",
+  "divided_preposition": "на",
+  "free_prepositions": ["у", "в", "з", "зі", "із", "навколо"],
+  "free_words": ["якщо", "а", "і", "й", "та", "що", "як", "відповідно"],
+  "free_phrases": [["за", "теорема", "синус"], ["за", "теорема", "косинус"]],
+  "bracketed_unit_hint": ["у", "в"],
+  "name_links": ["і", "й", "та", ","],
+  "dashes": ["-", "–", "—"]
+}

@@ -10,7 +10,7 @@ from tests.fakes import FakeConlluSource
 
 CASES = json.loads((Path(__file__).parent / "preprocessing_cases.json").read_text(encoding="utf-8"))
 BANK_FILE = Path(__file__).resolve().parents[2] / "bank" / "bank.xlsx"
-FORBIDDEN_SYMBOLS = re.compile(r"[△Δ°º]")
+FORBIDDEN_SYMBOLS = re.compile(r"[△Δ∆▲°º˚]")
 
 
 @pytest.fixture(scope="module")

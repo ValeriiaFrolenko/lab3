@@ -5,7 +5,7 @@ from geosolver.analysis.formal.actions import RawReference
 from geosolver.analysis.formal.vocabulary import Vocabulary
 from geosolver.errors import FormalSemanticError
 from geosolver.model.entities import EntityTable
-from geosolver.model.facts import Reference
+from geosolver.model.facts import Equation, Quantity, Reference
 
 POINT = re.compile(r"[A-Z]")
 
@@ -15,6 +15,7 @@ class SemanticAnalyzer:
 
     def __init__(self, vocabulary: Vocabulary):
         self._symbols = vocabulary.symbols
+        self._reference_units = vocabulary.reference_units
         self._allowed_points = {
             "angle": vocabulary.angle_name_lengths,
             "segment": vocabulary.segment_name_lengths,
@@ -25,10 +26,20 @@ class SemanticAnalyzer:
             return self._reference(value, entities)
         if isinstance(value, tuple):
             return tuple(self.resolve(item, entities) for item in value)
+        if isinstance(value, Equation):
+            return self._checked(Equation(self.resolve(value.lhs, entities), self.resolve(value.rhs, entities)))
         if is_dataclass(value):
             changes = {item.name: self.resolve(getattr(value, item.name), entities) for item in fields(value)}
             return replace(value, **changes)
         return value
+
+    def _checked(self, equation: Equation) -> Equation:
+        """A name equal to a number with a unit must have the dimension of that unit."""
+        for name, number in ((equation.lhs, equation.rhs), (equation.rhs, equation.lhs)):
+            if isinstance(name, Reference) and isinstance(number, Quantity) and number.unit is not None:
+                if number.unit not in self._reference_units[name.kind]:
+                    raise FormalSemanticError(f"{name.name!r} ({name.kind}) cannot be measured in {number.unit!r}")
+        return equation
 
     def _reference(self, raw: RawReference, entities: EntityTable) -> Reference:
         name = entities.name_of(raw.placeholder)

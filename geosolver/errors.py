@@ -19,3 +19,7 @@ class BindingError(GeosolverError):
     """An element of the problem cannot be identified, or the described facts contradict each other."""
 class SolvingError(GeosolverError):
     """The problem cannot be solved: it is unsolvable with the known formulas, ambiguous or contradictory."""
+
+
+class ExtractionError(GeosolverError):
+    """The text cannot be turned into facts without guessing."""

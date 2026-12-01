@@ -14,6 +14,7 @@ class Vocabulary:
     segment_name_lengths: frozenset
     symbols: dict  # reserved one-letter name -> kind of quantity
     record_marker_format: str
+    reference_units: dict  # kind of a name -> unit ids it can be measured in
 
     @classmethod
     def load(cls, path: Path = DEFAULT_VOCABULARY_FILE) -> "Vocabulary":
@@ -25,6 +26,7 @@ class Vocabulary:
             segment_name_lengths=frozenset(data["segment_name_lengths"]),
             symbols=data["symbols"],
             record_marker_format=data["record_marker_format"],
+            reference_units=data["reference_units"],
         )
 
     def substitutions(self, entity_pattern: str) -> dict:

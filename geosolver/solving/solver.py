@@ -1,7 +1,7 @@
 from geosolver.errors import SolvingError
+from geosolver.model.answer import Answer
 from geosolver.model.statements import Problem
 from geosolver.ontology.ontology import Ontology
-from geosolver.solving.answer import Answer
 from geosolver.solving.equation import Numbers
 from geosolver.solving.propagator import LayoutRejected, Propagator
 from geosolver.solving.search import LayoutSearch

@@ -111,7 +111,7 @@ def test_prose_around_a_record_stays(pipeline, text, expected_text):
 
 
 @pytest.mark.parametrize("text", [
-    "AB = 5 футів.", "AB² = 25.", "AB = 5 см^2.", "AB = x.", "(AB + BC) = 5.",
+    "AB = 5 футів.", "AB² = 25.", "AB = x.", "(AB + BC) = 5.",
     "AB = 1/2 BC.", "AB = 1/2BC.", "AB = 5 AC = 6.", "AB = 5 ∠C = 30°.", "AB = 5 см 3 мм.",
     "∠A = 65°30'.", "AB = 5 (см).",
 ])
@@ -145,3 +145,9 @@ def test_syntax_error_position_refers_to_the_whole_text(extractor):
 def test_semantic_error(extractor, text, entities):
     with pytest.raises(FormalSemanticError):
         extractor.extract(text, table(entities))
+
+
+@pytest.mark.parametrize("text", ["AB = 5 см².", "AB = 5 см^2.", "∠A = 5 см.", "BC = 30°.", "S = 5 см."])
+def test_a_unit_of_a_wrong_dimension_is_an_error(pipeline, text):
+    with pytest.raises(FormalSemanticError, match="cannot be measured"):
+        pipeline.run(text)

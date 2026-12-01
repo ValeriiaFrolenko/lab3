@@ -15,7 +15,8 @@ class NormalizeCharacters(PipelineStep):
     name = "normalize_characters"
     requires = frozenset({"text"})
     provides = frozenset({"text"})
-    DECIMAL_COMMA = re.compile(r"(?<=\d),(?=\d)")
+    # Three or more numbers joined by commas are a list, so none of those commas is a decimal one.
+    NUMBER_CHAIN = re.compile(r"(?<![\d.,])\d+(?:,\d+)+(?![\d])")
 
     def __init__(self, rules: Rules):
         self._translation = str.maketrans(rules.char_map)
@@ -23,7 +24,12 @@ class NormalizeCharacters(PipelineStep):
     def apply(self, state: ProblemState) -> ProblemState:
         text = unicodedata.normalize("NFC", state.text).translate(self._translation)
         text = WHITESPACE.sub(" ", text)
-        return state.with_values(text=self.DECIMAL_COMMA.sub(".", text).strip())
+        return state.with_values(text=self.NUMBER_CHAIN.sub(self._decimal, text).strip())
+
+    @staticmethod
+    def _decimal(match) -> str:
+        number = match.group()
+        return number.replace(",", ".") if number.count(",") == 1 else number
 
 
 class RemoveServicePhrases(PipelineStep):
@@ -79,12 +85,14 @@ class FixHomoglyphs(PipelineStep):
         self._mapping = rules.homoglyphs
         self._multi = rules.homoglyph_multi
         self._single = rules.homoglyph_single
+        self._list = rules.homoglyph_list
         self._conjunction = rules.latin_conjunction
         self._conjunction_word = rules.conjunction_word
 
     def apply(self, state: ProblemState) -> ProblemState:
         text = self._multi.sub(self._convert_name, state.text)
         text = self._single.sub(self._convert_letter, text)
+        text = self._list.sub(self._convert_list, text)
         return state.with_values(text=self._conjunction.sub(self._convert_conjunction, text))
 
     def _convert_name(self, match) -> str:
@@ -92,6 +100,10 @@ class FixHomoglyphs(PipelineStep):
 
     def _convert_letter(self, match) -> str:
         return match.group("context") + self._mapping[match.group("letter")]
+
+    def _convert_list(self, match) -> str:
+        """Conjunctions are lowercase, so mapping capitals touches the names only."""
+        return match.group("context") + "".join(self._mapping.get(char, char) for char in match.group("items"))
 
     def _convert_conjunction(self, match) -> str:
         return match.group("left") + self._conjunction_word
@@ -125,10 +137,14 @@ class NormalizeUnits(PipelineStep):
         self._pattern = rules.unit_symbol_pattern
         self._words = rules.unit_symbol_words
         self._digit_before_word = rules.digit_before_word
+        self._area_units = rules.area_units
 
     def apply(self, state: ProblemState) -> ProblemState:
         text = self._pattern.sub(lambda match: f" {self._words[match.group(1)]}", state.text)
-        return state.with_values(text=self._digit_before_word.sub(" ", text))
+        text = self._digit_before_word.sub(" ", text)
+        for pattern, replacement in self._area_units:
+            text = pattern.sub(replacement, text)
+        return state.with_values(text=text)
 
 
 class FixSpacing(PipelineStep):
