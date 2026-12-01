@@ -4,6 +4,7 @@ from geosolver.analysis.extraction.mentions import Mention
 from geosolver.analysis.extraction.quantities import QuantityGroups
 from geosolver.analysis.extraction.referents import Referents
 from geosolver.analysis.extraction.rules.base import ExtractionRule
+from geosolver.analysis.extraction.rules.each import EachValue
 from geosolver.errors import ExtractionError
 from geosolver.model.facts import Quantity
 from geosolver.model.statements import ValueFact
@@ -23,6 +24,7 @@ class ValueRule(ExtractionRule):
             predicate = sentence.at(index)
             subjects = self._subjects(sentence, predicate, mentions, found, draft)
             described = [item.token.index for item in subjects] == [predicate.index]
+            quantities = EachValue(draft).expand(sentence, subjects, quantities)
             magnitudes = self._distribute(sentence, subjects, mentions, len(quantities), draft)
             for magnitude, quantity in zip(magnitudes, quantities):
                 self._check_unit(magnitude, quantity.unit)
@@ -30,6 +32,15 @@ class ValueRule(ExtractionRule):
                 draft.consume(quantity.number, quantity.token)
             if index not in found and not described:
                 self._verb(predicate, draft)
+            if described:
+                self._possession(sentence, predicate, draft)
+
+    @staticmethod
+    def _possession(sentence: Sentence, noun: Token, draft: ProblemDraft) -> None:
+        """"The triangle has the side 14 cm": the verb only says that the value belongs to the noun."""
+        head = sentence.head_of(noun)
+        if head is not None and head.lemma in draft.lexicon["value_verbs"] and noun.relation in ("obj", "nsubj"):
+            draft.consume(head)
 
     @staticmethod
     def _verb(predicate: Token, draft: ProblemDraft) -> None:

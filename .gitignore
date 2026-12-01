@@ -10,3 +10,4 @@ data/cache/
 .migration_backup/
 *.iml
 /data/reports/
+/.scratch/

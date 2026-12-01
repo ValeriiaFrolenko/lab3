@@ -55,7 +55,7 @@
   "query_verbs": ["знайти", "визначити", "обчислити"],
   "question_words": ["чому"],
   "question_verbs": ["дорівнювати"],
-  "value_verbs": ["дорівнювати", "становити", "задати", "бути"],
+  "value_verbs": ["дорівнювати", "становити", "задати", "бути", "мати"],
   "ratio_verbs": ["відноситися"],
   "draw_words": ["провести", "проведений"],
   "divide_verbs": ["ділити"],
@@ -74,5 +74,7 @@
   "angle_places": {"preposition": "при", "nouns": {"основа": "at_base", "вершина": "at_vertex"}},
   "parallel_words": ["паралельний"],
   "name_links": ["і", "й", "та", ","],
+  "enumeration_links": ["і", "й", "та", ","],
+  "distributive_prepositions": ["по"],
   "dashes": ["-", "–", "—"]
 }

@@ -24,6 +24,7 @@ class ElementSchema:
         self._roles = data["roles"]
         self._unique_roles = {kind: frozenset(roles) for kind, roles in data["unique_roles"].items()}
         self._naming_roles = frozenset(data["naming_roles"])
+        self._role_slots = data["role_slots"]
         self._selectors = data["selectors"]
         self._relations = {name: self._relation(item) for name, item in data["relations"].items()}
         self._constructions = data["constructions"]
@@ -50,7 +51,14 @@ class ElementSchema:
         return self._roles.get(kind, {}).get(role)
     def is_unique_role(self, kind: str, role: str | None) -> bool:
         return role in self._unique_roles.get(kind, frozenset())
+    def capacity(self, kind: str, role: str | None) -> int | None:
+        """How many elements of the kind and role a triangle has; None if it does not say."""
+        if role is not None:
+            return len(self._role_slots[role]) if role in self._role_slots else None
+        return self.triangle_sides if kind in ("side", "angle") else None
+
     def is_naming_role(self, role: str | None) -> bool:
+
         return role in self._naming_roles
     def selector_mode(self, selector: str) -> str:
         if selector not in self._selectors:

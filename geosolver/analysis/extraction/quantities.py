@@ -12,6 +12,7 @@ class FoundQuantity:
     token: Token
     value: float
     unit: str
+    each: bool = False  # "by 13 cm": the value belongs to every element of the plural noun
 
 
 class QuantityGroups:
@@ -28,10 +29,35 @@ class QuantityGroups:
         for number in sentence.tokens:
             unit_token = sentence.at(number.index + 1)
             unit = self._lexicon.unit_of(unit_token.form) if unit_token else None
-            if number.upos != "NUM" or unit is None or sentence.preposition(unit_token) is not None:
+            if number.upos != "NUM" or unit is None:
                 continue
-            found[unit_token.index] = FoundQuantity(number, unit_token, self._value(number), unit)
+            preposition = sentence.preposition(unit_token)
+            each = preposition is not None and preposition.lemma in self._lexicon["distributive_prepositions"]
+            if preposition is not None and not each:
+                continue
+            found[unit_token.index] = FoundQuantity(number, unit_token, self._value(number), unit, each)
+        self._share_units(sentence, found)
         return found
+
+    def _share_units(self, sentence: Sentence, found: dict) -> None:
+        """"13, 14 and 15 cm": the unit written once after an enumeration belongs to every number of it.
+        A number without a unit of its own takes the unit of the number that follows it."""
+        links = self._lexicon["enumeration_links"]
+        for carrier in [item for item in found.values() if not item.each]:
+            position = carrier.number.index
+            while True:
+                before = position - 1
+                while sentence.at(before) is not None and sentence.at(before).form in links:
+                    before -= 1
+                previous = sentence.at(before)
+                if before == position - 1 or previous is None or previous.upos != "NUM" or self._has_unit(sentence, previous):
+                    break
+                found[previous.index] = FoundQuantity(previous, carrier.token, self._value(previous), carrier.unit)
+                position = previous.index
+
+    def _has_unit(self, sentence: Sentence, number: Token) -> bool:
+        following = sentence.at(number.index + 1)
+        return following is not None and self._lexicon.unit_of(following.form) is not None
 
     def group(self, sentence: Sentence, found: dict) -> dict:
         """predicate token index -> quantities in text order"""
