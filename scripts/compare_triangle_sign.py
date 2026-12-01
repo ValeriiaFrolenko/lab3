@@ -26,7 +26,7 @@ class NoMarkup(ConlluSource):
 
 class TriangleSignComparison:
     PHRASES = Path(__file__).with_name("triangle_sign_phrases.txt")
-    OUTPUT = Path("triangle_sign_parses.txt")
+    OUTPUT = Path(__file__).parents[1] / "tests" / "preprocessing" / "triangle_sign_parses.txt"
 
     def __init__(self, source: ConlluSource):
         self._source = source
