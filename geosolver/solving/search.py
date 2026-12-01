@@ -3,7 +3,7 @@ from geosolver.ontology.ontology import Ontology
 from geosolver.ontology.slots import Slots
 from geosolver.solving.constraints import LayoutConstraints
 from geosolver.solving.layout import Layout
-from geosolver.solving.stages import ExtremumStage, FreeStage, LetterStage, NamedStage, PartStage
+from geosolver.solving.stages import CevianStage, ExtremumStage, FreeStage, LetterStage, NamedStage, PartStage
 from geosolver.solving.theory import Theory
 class LayoutSearch:
     """Finds the readings of a problem: where every element lies in the standard triangle. Readings that
@@ -14,7 +14,8 @@ class LayoutSearch:
         self._constraints = LayoutConstraints(problem, ontology)
         self._stages = (
             LetterStage(problem, ontology), NamedStage(problem, ontology), FreeStage(problem, ontology, "side"),
-            FreeStage(problem, ontology, "angle"), PartStage(problem, ontology), ExtremumStage(problem, ontology),
+            FreeStage(problem, ontology, "angle"), CevianStage(problem, ontology), PartStage(problem, ontology),
+            ExtremumStage(problem, ontology),
         )
     def layouts(self) -> list:
         partial = [Layout()]

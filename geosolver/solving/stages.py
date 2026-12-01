@@ -66,6 +66,20 @@ class FreeStage(SearchStage):
     def _candidates(self, element) -> tuple:
         allowed = self._variables.role_slots(element.role)
         return tuple(allowed) if allowed else tuple(self.ALPHABETS[self._kind])
+class CevianStage(SearchStage):
+    """A median, altitude or bisector whose side the text does not tell may be drawn to any side. If the
+    readings give different values the problem is ambiguous; in an equilateral triangle they do not."""
+    CEVIANS = ("altitude", "median", "bisector")
+    LOCATING = ("drawn_to", "divides", "bisects")
+
+    def extend(self, layout: Layout):
+        free = [item for item in self._problem.elements if item.kind in self.CEVIANS and not self._located(item)]
+        yield from self._choose(layout, {item.id: tuple(Slots.SIDES) for item in free})
+
+    def _located(self, element) -> bool:
+        return any(self._index.target(kind, element.id) is not None for kind in self.LOCATING)
+
+
 class PartStage(SearchStage):
     """A part of a side is at one of the two ends of the side."""
     def extend(self, layout: Layout):

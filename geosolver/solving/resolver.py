@@ -40,6 +40,8 @@ class ElementResolver:
             if side is not None:
                 return self._side_token(side)
         angle = self._index.target("bisects", element.id)
+        if angle is None and self._layout.slot(element.id) is not None:
+            return self._layout.slot(element.id)
         if angle is None:
             raise SolvingError(f"Cannot tell to which side {element.kind} {element.id!r} is drawn")
         return self._side_token(angle).lower()
