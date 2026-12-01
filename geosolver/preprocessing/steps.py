@@ -50,9 +50,9 @@ class RemoveServicePhrases(PipelineStep):
 
     @staticmethod
     def _remove(phrase, text: str) -> str:
-        if phrase.capitalize_group is None:
-            return phrase.pattern.sub("", text)
         group = phrase.capitalize_group
+        if group is None:
+            return phrase.pattern.sub(phrase.replacement, text)
         return phrase.pattern.sub(lambda match: match.group(group).upper(), text)
 
 

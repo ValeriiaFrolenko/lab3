@@ -10,8 +10,12 @@ NAME_END = r"(?![^\W²])"
 
 @dataclass(frozen=True)
 class ServicePhrase:
+    """A phrase without geometric content: it is removed, or replaced by the plain wording of the same request.
+    With a capitalize_group the phrase is removed and the letter that follows it becomes the first letter of the
+    sentence; the replacement is for phrases that leave the rest of the sentence as it is."""
     pattern: re.Pattern
     capitalize_group: str | None
+    replacement: str
 
 
 @dataclass(frozen=True)
@@ -86,7 +90,9 @@ class Rules:
     @staticmethod
     def _service_phrases(data: dict) -> tuple:
         return tuple(
-            ServicePhrase(re.compile(item["pattern"], re.IGNORECASE), item.get("capitalize_group"))
+            ServicePhrase(
+                re.compile(item["pattern"], re.IGNORECASE), item.get("capitalize_group"), item.get("replacement", "")
+            )
             for item in data["service_phrases"]
         )
 

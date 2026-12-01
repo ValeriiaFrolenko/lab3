@@ -1,8 +1,8 @@
 {
   "preprocessing": [
     "normalize_characters",
-    "remove_service_phrases",
     "replace_triangle_signs",
+    "remove_service_phrases",
     "fix_homoglyphs",
     "extract_entities",
     "normalize_units",

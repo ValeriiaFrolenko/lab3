@@ -1,6 +1,7 @@
 from dataclasses import replace
 from geosolver.binding.checks import ConsistencyCheck, VocabularyCheck
 from geosolver.binding.equations import EquationTranslator
+from geosolver.binding.identifier import SizeIdentifier
 from geosolver.binding.merger import ElementMerger
 from geosolver.binding.names import NameKeys
 from geosolver.binding.parts import PartsBuilder
@@ -28,7 +29,8 @@ class Binder:
     def __init__(self, ontology: Ontology):
         schema, keys = ontology.schema, NameKeys(ontology.schema)
         self._stages = (
-            MainTriangle(), VocabularyCheck(schema), ElementMerger(schema, keys), PointerResolver(),
+            MainTriangle(), VocabularyCheck(schema), ElementMerger(schema, keys), SizeIdentifier(),
+            PointerResolver(),
             PartsBuilder(), SelectorResolver(schema), EquationTranslator(schema, keys), ConsistencyCheck(ontology),
         )
     def bind(self, problem: Problem) -> Problem:

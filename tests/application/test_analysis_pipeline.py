@@ -15,7 +15,7 @@ EXPECTED_RECORDS_IN_BANK = {1: 2, 2: 1, 3: 1, 4: 2, 5: 3, 6: 2, 9: 1}
 def test_pipelines_are_described_in_the_config_and_expand_includes():
     factory = ApplicationFactory(conllu_source=FakeConlluSource())
     assert factory.create_pipeline("analysis").step_names == (
-        "normalize_characters", "remove_service_phrases", "replace_triangle_signs", "fix_homoglyphs",
+        "normalize_characters", "replace_triangle_signs", "remove_service_phrases", "fix_homoglyphs",
         "extract_entities", "normalize_units", "fix_spacing", "extract_formal_records", "parse_udpipe",
     )
 

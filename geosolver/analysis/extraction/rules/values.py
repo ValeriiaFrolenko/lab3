@@ -22,12 +22,13 @@ class ValueRule(ExtractionRule):
         for index, quantities in self._groups.group(sentence, found).items():
             predicate = sentence.at(index)
             subjects = self._subjects(sentence, predicate, mentions, found, draft)
+            described = [item.token.index for item in subjects] == [predicate.index]
             magnitudes = self._distribute(sentence, subjects, mentions, len(quantities), draft)
             for magnitude, quantity in zip(magnitudes, quantities):
                 self._check_unit(magnitude, quantity.unit)
                 draft.facts.append(ValueFact(magnitude, Quantity(quantity.value, quantity.unit)))
                 draft.consume(quantity.number, quantity.token)
-            if index not in found:
+            if index not in found and not described:
                 self._verb(predicate, draft)
 
     @staticmethod
@@ -48,8 +49,17 @@ class ValueRule(ExtractionRule):
                 subjects[token.index] = mention
                 queue += [child for child in sentence.children(token) if child.relation == "conj"]
         if not subjects:
+            subjects = self._described_noun(sentence, predicate, mentions, referents)
+        if not subjects:
             raise ExtractionError(f"Nothing in the clause of {predicate.form!r} can have the given values")
         return [subjects[position] for position in sorted(subjects)]
+
+    @staticmethod
+    def _described_noun(sentence, predicate: Token, mentions: dict, referents: Referents) -> dict:
+        """\"a side 9 cm\", \"with the base 4 cm\": the quantity stands right after the noun it measures,
+        so the noun is the only subject and the clause has no verb."""
+        mention = referents.of(sentence, predicate, mentions)
+        return {} if mention is None else {predicate.index: mention}
 
     @staticmethod
     def _distribute(sentence, subjects: list, mentions: dict, total: int, draft: ProblemDraft) -> list:
