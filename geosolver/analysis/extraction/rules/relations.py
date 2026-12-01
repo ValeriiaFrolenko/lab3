@@ -31,7 +31,8 @@ class DivideRule(ExtractionRule):
 
 
 class DrawnToRule(ExtractionRule):
-    """"The altitude drawn to the side", "to the hypotenuse a median is drawn"."""
+    """"The altitude drawn to the side", "the altitude to the base", "to the hypotenuse a median is drawn".
+    The participle is optional: "to" after a cevian already says which side the segment is drawn to."""
 
     def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
         preposition = draft.lexicon["drawn_to_preposition"]
@@ -39,12 +40,40 @@ class DrawnToRule(ExtractionRule):
         for word in [item for item in sentence.tokens if item.lemma in draft.lexicon["draw_words"]]:
             target = self.child_with_preposition(sentence, word, preposition)
             cevian = self._cevian(sentence, word, mentions, cevians)
-            if target is None or cevian is None:
-                continue
-            objects = draft.target(sentence, target, mentions, "side")
-            draft.facts.append(Relation("drawn_to", draft.one(cevian), tuple(objects)))
-            draft.consume(word, sentence.preposition(target))
+            if target is not None and cevian is not None:
+                self._relate(sentence, cevian, target, word, mentions, draft)
+        for target in [item for item in sentence.tokens if self._is_target(sentence, item, preposition, draft)]:
+            cevian = self._nearest(sentence, target, mentions, cevians, draft)
+            if cevian is not None:
+                self._relate(sentence, cevian, target, None, mentions, draft)
+
+    @staticmethod
+    def _relate(sentence: Sentence, cevian: Mention, target: Token, word: Token | None, mentions: dict,
+                draft: ProblemDraft) -> None:
+        objects = draft.target(sentence, target, mentions, "side")
+        draft.facts.append(Relation("drawn_to", draft.one(cevian), tuple(objects)))
+        draft.consume(word, sentence.preposition(target))
+        if word is not None:
             draft.consume(*[item for item in sentence.children(word) if item.relation == "aux"])
+
+    @staticmethod
+    def _is_target(sentence: Sentence, token: Token, lemma: str, draft: ProblemDraft) -> bool:
+        """The noun of a "to ..." phrase that no earlier construction has used and that does not belong to
+        an adjective such as "adjacent to"."""
+        word = sentence.preposition(token)
+        if word is None or word.lemma != lemma or word.key in draft.consumed:
+            return False
+        head = sentence.head_of(token)
+        return head is None or head.lemma not in draft.lexicon["adjacent_words"]
+
+    def _nearest(self, sentence: Sentence, target: Token, mentions: dict, kinds, draft: ProblemDraft) -> Mention | None:
+        """The cevian the phrase belongs to: its head, or the closest cevian in front of the phrase. UDPipe
+        often attaches the phrase to the verb instead of the noun."""
+        head = mentions.get(target.head)
+        if head is not None:
+            return head if head.kind in kinds else None
+        earlier = [item for index, item in sorted(mentions.items()) if index < target.index and item.kind in kinds]
+        return earlier[-1] if earlier else None
 
     def _cevian(self, sentence: Sentence, word: Token, mentions: dict, kinds) -> Mention | None:
         """A dependent of "drawn" if there is one, otherwise the nearest cevian before it. UDPipe often
