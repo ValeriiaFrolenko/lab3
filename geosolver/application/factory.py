@@ -1,3 +1,11 @@
+"""Фабрика застосунку: єдине місце, яке знає всі конкретні класи.
+
+Конвеєри описані даними в `pipeline/resources/pipelines.json`, а ця фабрика перетворює їх на
+послідовність кроків. Завдяки цьому жоден крок не знає про інші, а весь склад системи змінюється
+в одному файлі. Тут же вирішується, звідки брати розмітку UDPipe: із закоміченого снапшоту, з
+кешу на диску або з самого сервісу.
+"""
+
 import json
 from functools import cached_property
 from pathlib import Path
@@ -29,8 +37,8 @@ from geosolver.solving.step import SolveProblem
 
 
 class ApplicationFactory:
-    """The only place that knows all concrete classes. Creates pipelines from their description in
-    pipelines.json; a name that starts with @ stands for another pipeline."""
+    """Єдине місце, яке знає всі конкретні класи. Складає конвеєри за описом у `pipelines.json`;
+    назва, що починається з `@`, означає інший конвеєр."""
 
     PIPELINES_FILE = Path(__file__).parents[1] / "pipeline" / "resources" / "pipelines.json"
     SNAPSHOT_DIR = Path(__file__).parents[2] / "data" / "udpipe_snapshot"
@@ -40,18 +48,21 @@ class ApplicationFactory:
         self._cache_dir = cache_dir
 
     def create_pipeline(self, name: str) -> Pipeline:
+        """Конвеєр за його назвою."""
         return Pipeline(self._step(step_name) for step_name in self._step_names(name))
 
     def create_snapshot_writer(self) -> ConlluSource:
-        """A source that saves its answers into the committed snapshot."""
+        """Джерело, яке зберігає відповіді сервісу в закомічений снапшот."""
         return CachedConlluSource(RestUDPipeSource(UDPipeSettings.load()), self.SNAPSHOT_DIR)
 
     def create_extractor_builder(self) -> FormalExtractorBuilder:
+        """Будівник вилучника формальних записів."""
         vocabulary = Vocabulary.load()
         return FormalExtractorBuilder(
             RecordLanguage.load(), vocabulary, RecordActions(vocabulary), SemanticAnalyzer(vocabulary))
 
     def create_fact_extractor_step(self) -> ExtractFacts:
+        """Крок видобування фактів зі словником тієї самої мови."""
         vocabulary = Vocabulary.load()
         builder = FactExtractorBuilder(self._ontology.schema, vocabulary.units, vocabulary.reference_units)
         return ExtractFacts(builder.build())

@@ -1,3 +1,9 @@
+"""Командний рядок для наповнення снапшоту розміткою.
+
+Проганяє банк через UDPipe з препроцесингом (або без нього) і зберігає результат, щоб пізніші
+прогони могли працювати офлайн, не звертаючись до сервісу.
+"""
+
 import argparse
 from pathlib import Path
 
@@ -7,7 +13,7 @@ from geosolver.bank.runner import BankRunner
 
 
 class BankCli:
-    """Command line: runs the problem bank through UDPipe, with or without the earlier stages."""
+    """Командний рядок: проганяє банк задач через UDPipe з етапами препроцесингу або без них."""
 
     OUTPUT_DIRS = {"analysis": "data/conllu_preprocessed", "udpipe_only": "data/conllu"}
 

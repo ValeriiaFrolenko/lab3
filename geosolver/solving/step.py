@@ -1,10 +1,15 @@
+"""Крок конвеєра: розв'язання задачі.
+
+Знаходить значення, яке просить запит зв'язаної задачі, і кладе його в поле `answer`.
+"""
+
 from geosolver.model.state import ProblemState
 from geosolver.pipeline.step import PipelineStep
 from geosolver.solving.solver import Solver
 
 
 class SolveProblem(PipelineStep):
-    """Finds the value the query asks for."""
+    """Знаходить значення, яке просить запит."""
 
     name = "solve_problem"
     requires = frozenset({"problem"})

@@ -1,3 +1,10 @@
+"""Що саме потрібно знайти.
+
+Запит можна поставити двома способами: наказом («Знайдіть висоту») або питанням («Чому дорівнює
+периметр?»). Правило розпізнає обидві форми й перетворює їх на `Query` — що саме вимірювати й на
+якому елементі. Назва після знака кута (∠B) вважається кутом, а без знака (AB) — відрізком.
+"""
+
 import re
 
 from geosolver.analysis.extraction.conllu import Sentence, Token
@@ -10,7 +17,7 @@ from geosolver.model.statements import Query
 
 
 class QueryRule(ExtractionRule):
-    """What has to be found: the object of "find" or the subject of "what does ... equal?"."""
+    """Що потрібно знайти: об'єкт «знайдіть» або підмет «чому дорівнює …?»."""
 
     POINT = re.compile(r"[A-Z]")
 
@@ -24,6 +31,7 @@ class QueryRule(ExtractionRule):
         self._questions(sentence, mentions, draft)
 
     def _questions(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
+        """Питальна форма: «Чому дорівнює периметр?»."""
         for verb in [item for item in sentence.tokens if item.lemma in draft.lexicon["question_verbs"]]:
             children = sentence.children(verb)
             word = next((item for item in children if item.form.lower() in draft.lexicon["question_words"]), None)
@@ -36,6 +44,7 @@ class QueryRule(ExtractionRule):
             draft.consume(verb, word)
 
     def _magnitude(self, sentence: Sentence, token: Token, mentions: dict, draft: ProblemDraft) -> Magnitude:
+        """Вимірювана величина для слова запиту."""
         if token.form in draft.entities:
             if self._follows_angle_sign(sentence, token, draft):
                 return self._angle(token, draft)
@@ -49,11 +58,12 @@ class QueryRule(ExtractionRule):
 
     @staticmethod
     def _follows_angle_sign(sentence: Sentence, token: Token, draft: ProblemDraft) -> bool:
+        """Чи стоїть перед назвою знак кута."""
         previous = sentence.at(token.index - 1)
         return previous is not None and previous.form in draft.lexicon["angle_signs"]
 
     def _angle(self, token: Token, draft: ProblemDraft) -> Magnitude:
-        """A name written after the angle sign: one letter of a vertex or three letters."""
+        """Назва після знака кута: одна літера вершини або три літери."""
         name = draft.entities[token.form]
         if len(self.POINT.findall(name)) not in (1, 3):
             raise ExtractionError(f"{name!r} cannot name an angle")
@@ -63,7 +73,7 @@ class QueryRule(ExtractionRule):
         return Magnitude(identifier, "degrees")
 
     def _segment(self, token: Token, draft: ProblemDraft) -> Magnitude:
-        """A bare name of two points is a segment; it is a side when both points are vertices."""
+        """Сама лише назва з двох точок — це відрізок; якщо обидві точки є вершинами, то це сторона."""
         name = draft.entities[token.form]
         points = self.POINT.findall(name)
         if len(points) != 2:

@@ -1,3 +1,11 @@
+"""Ототожнення сторони, названої лише розміром.
+
+«Висота, проведена до сторони 17 см»: у трикутника немає інших сторін, крім власних. Тож
+сторона, названа тільки розміром і до якої відсилає інше твердження, — це раніше названа сторона
+того самого виду з тим самим розміром. Це один об'єкт, лише якщо така сторона рівно одна; інакше
+елемент лишається як є, і перевірка несуперечності скаже, що не так.
+"""
+
 from dataclasses import replace
 
 from geosolver.binding.stage import BindingStage
@@ -6,10 +14,7 @@ from geosolver.model.statements import Problem, Relation, ValueFact
 
 
 class SizeIdentifier(BindingStage):
-    """\"The altitude drawn to the side 17 cm\": a triangle has no sides but its own, so a side that the text
-    identifies only by its size, and that another statement refers to, is the earlier side of the same
-    kind with this size. It is one object only if there is exactly one such side; otherwise it stays as it
-    is and the consistency check reports what is wrong."""
+    """Сторона, названа розміром, зливається з раніше названою стороною того самого розміру."""
 
     def apply(self, problem: Problem) -> Problem:
         mapping = {}
@@ -24,6 +29,7 @@ class SizeIdentifier(BindingStage):
         return kept.remapped(mapping)
 
     def _same_size(self, problem: Problem, element: Element) -> str | None:
+        """Єдина раніше згадана сторона з тим самим розміром, або None."""
         if element.name or element.role or element.selector or not self._is_referred_to(problem, element):
             return None
         own = [fact for fact in problem.facts_of(ValueFact) if fact.magnitude.element == element.id]
@@ -38,4 +44,5 @@ class SizeIdentifier(BindingStage):
 
     @staticmethod
     def _is_referred_to(problem: Problem, element: Element) -> bool:
+        """Чи згадує цей елемент якесь відношення."""
         return any(element.id == fact.subject or element.id in fact.objects for fact in problem.facts_of(Relation))

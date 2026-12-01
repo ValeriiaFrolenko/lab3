@@ -1,18 +1,26 @@
+"""Правила препроцесингу, завантажені з файлу даних.
+
+Модуль не містить жодного українського слова: усе, що залежить від мови (службові фрази,
+символи, пари «кирилична літера → латинська», одиниці), береться з `resources/uk.json`.
+Щоб додати іншу мову, достатньо нового файлу даних — код лишається тим самим.
+"""
+
 import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_RULES_FILE = Path(__file__).parent / "resources" / "uk.json"
-NAME_START = r"(?<![^\W\d_])"  # a digit before a name is a coefficient: 2BC
+NAME_START = r"(?<![^\W\d_])"  # цифра перед назвою — це коефіцієнт: 2BC
 NAME_END = r"(?![^\W²])"
 
 
 @dataclass(frozen=True)
 class ServicePhrase:
-    """A phrase without geometric content: it is removed, or replaced by the plain wording of the same request.
-    With a capitalize_group the phrase is removed and the letter that follows it becomes the first letter of the
-    sentence; the replacement is for phrases that leave the rest of the sentence as it is."""
+    """Фраза без геометричного змісту: її видаляють або замінюють звичайним формулюванням того самого
+    прохання. Якщо задано `capitalize_group`, фразу видаляють, а літера, що за нею йде, стає першою
+    літерою речення; `replacement` призначений для фраз, які не ламають решту речення."""
+
     pattern: re.Pattern
     capitalize_group: str | None
     replacement: str
@@ -20,16 +28,19 @@ class ServicePhrase:
 
 @dataclass(frozen=True)
 class SignForm:
-    """The word that replaces the triangle sign when the text before the sign matches the pattern."""
+    """Слово, яким замінюється знак трикутника, якщо текст перед знаком відповідає шаблону."""
+
     before: re.Pattern
     word: str
 
 
 @dataclass(frozen=True)
 class TriangleSigns:
-    """The triangle sign becomes a word in the case its context asks for: the locative after a preposition
-    of place, the genitive after "perimeter of" or after the names of sides. The first form that fits wins;
-    without one the default (nominative) is used. The list of contexts is incomplete by nature."""
+    """Знак трикутника стає словом у тому відмінку, якого вимагає контекст: місцевий після прийменника
+    місця, родовий після «площа/периметр» або після назв сторін. Перемагає перша форма, яка підійшла;
+    якщо не підійшла жодна, береться форма за замовчуванням (називний). Перелік контекстів за
+    природою неповний."""
+
     pattern: re.Pattern
     default: str
     forms: tuple
@@ -41,6 +52,7 @@ class TriangleSigns:
         return cls(re.compile(f"[{symbols}]"), data["default"], forms)
 
     def word_before(self, text: str) -> str:
+        """Слово для знака, дивлячись на текст перед ним."""
         for form in self.forms:
             if form.before.search(text):
                 return form.word
@@ -49,7 +61,8 @@ class TriangleSigns:
 
 @dataclass(frozen=True)
 class Rules:
-    """Language-specific preprocessing data. All natural-language strings come from the JSON file."""
+    """Мовно-залежні дані препроцесингу. Усі рядки природної мови беруться з файлу JSON."""
+
     char_map: dict
     service_phrases: tuple
     triangle_signs: TriangleSigns
@@ -98,7 +111,7 @@ class Rules:
 
     @staticmethod
     def _homoglyph_name_pattern(data: dict) -> re.Pattern:
-        """A name of several points, or a single point with an index."""
+        """Назва з кількох точок або одна точка з індексом."""
         letter = f"[A-Z{''.join(data['homoglyphs'])}]"
         index = f"[{data['point_index_characters']}]"
         longest = data["max_entity_length"]
@@ -106,6 +119,7 @@ class Rules:
 
     @staticmethod
     def _entity_pattern(data: dict) -> re.Pattern:
+        """Шаблон назви після того, як кириличні літери вже замінені латинськими."""
         index = f"[{data['point_index_characters']}]"
         longest = data["max_entity_length"]
         prefix = re.escape(data["placeholder_format"].partition("{index}")[0])
@@ -113,13 +127,13 @@ class Rules:
 
     @staticmethod
     def _digit_before_word_pattern(data: dict) -> re.Pattern:
-        """A coefficient stays attached to a placeholder, so "2AB" differs from "2 AB"."""
+        """Коефіцієнт лишається приклеєним до плейсхолдера, тому «2AB» відрізняється від «2 AB»."""
         prefix = re.escape(data["placeholder_format"].partition("{index}")[0])
         return re.compile(f"(?<=\\d)(?!{prefix}\\d)(?=[^\\W\\d_])")
 
     @staticmethod
     def _conjunction_pattern(data: dict) -> re.Pattern:
-        """A lone Latin "i" between two names is the Ukrainian conjunction typed with the wrong letter."""
+        """Самотня латинська «i» між двома назвами — це український сполучник, набраний не тією розкладкою."""
         letter = f"[A-Z{''.join(data['homoglyphs'])}]"
         index = f"[{data['point_index_characters']}]"
         name = f"{NAME_START}(?:{letter}{index}?){{1,{data['max_entity_length']}}}"
@@ -128,7 +142,7 @@ class Rules:
 
     @staticmethod
     def _context(data: dict) -> str:
-        """A geometric word followed by a space, or the angle sign with an optional space."""
+        """Геометричне слово, після якого стоїть пробіл, або знак кута з необов'язковим пробілом."""
         stems = "|".join(re.escape(stem) for stem in data["homoglyph_context_stems"])
         signs = "".join(re.escape(sign) for sign in data["homoglyph_context_signs"])
         return rf"(?:(?i:\b(?:{stems})\w*)\s+|[{signs}]\s*)"
@@ -140,8 +154,8 @@ class Rules:
 
     @classmethod
     def _letter_list_pattern(cls, data: dict) -> re.Pattern:
-        """"points A, B and C": only a list closed by a conjunction counts, so that a capital preposition
-        that merely follows a comma is not taken for a point."""
+        """«Точки A, B і C»: зараховується лише перелік, закритий сполучником, щоб велика літера
+        прийменника, яка стоїть просто після коми, не стала точкою."""
         name = rf"(?:[A-Z{''.join(data['homoglyphs'])}][{data['point_index_characters']}]?){{1,{data['max_entity_length']}}}"
         joined = "|".join(re.escape(word) for word in data["list_conjunctions"])
         items = rf"{name}(?:\s*,\s*{name})*\s+(?:{joined})\s+{name}(?!\w)"
@@ -149,5 +163,6 @@ class Rules:
 
     @staticmethod
     def _unit_pattern(data: dict) -> re.Pattern:
+        """Символ одиниці, записаний одразу після числа."""
         symbols = "".join(re.escape(symbol) for symbol in data["unit_symbols"])
         return re.compile(rf"(?<=\d)\s*([{symbols}])")

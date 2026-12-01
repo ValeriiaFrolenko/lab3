@@ -1,3 +1,10 @@
+"""Прив'язка чисел до елементів.
+
+«Дві сторони й кут між ними дорівнюють 5 см, 7 см і 60°»: числа з однієї умови роздаються
+елементам, названим у тому ж реченні, у порядку тексту. Правило стежить, щоб кількість чисел
+збігалася з кількістю елементів — інакше це помилка, а не здогад.
+"""
+
 from geosolver.analysis.extraction.conllu import Sentence, Token
 from geosolver.analysis.extraction.draft import ProblemDraft
 from geosolver.analysis.extraction.mentions import Mention
@@ -11,8 +18,7 @@ from geosolver.model.statements import ValueFact
 
 
 class ValueRule(ExtractionRule):
-    """"Two sides and the angle between them are 5 cm, 7 cm and 60 degrees": subjects get the values
-    of their clause in text order. The numbers of both must match exactly."""
+    """Числа речення приписуються його підметам у порядку тексту; кількості мусять збігатися."""
 
     def __init__(self, groups: QuantityGroups, reference_units: dict):
         self._groups = groups
@@ -37,18 +43,20 @@ class ValueRule(ExtractionRule):
 
     @staticmethod
     def _possession(sentence: Sentence, noun: Token, draft: ProblemDraft) -> None:
-        """"The triangle has the side 14 cm": the verb only says that the value belongs to the noun."""
+        """«Трикутник має сторону 14 см»: дієслово лише каже, що значення належить іменнику."""
         head = sentence.head_of(noun)
         if head is not None and head.lemma in draft.lexicon["value_verbs"] and noun.relation in ("obj", "nsubj"):
             draft.consume(head)
 
     @staticmethod
     def _verb(predicate: Token, draft: ProblemDraft) -> None:
+        """Дієслово, яке вводить числа, мусить бути серед дієслів значення."""
         if predicate.lemma not in draft.lexicon["value_verbs"]:
             raise ExtractionError(f"Do not understand what {predicate.form!r} says about the numbers")
         draft.consume(predicate)
 
     def _subjects(self, sentence, predicate, mentions: dict, found: dict, draft: ProblemDraft) -> list:
+        """Елементи, до яких належать числа: підмети й додатки речення, разом з однорідними."""
         referents = Referents(draft)
         queue = [child for child in sentence.children(predicate)
                  if child.relation in ("nsubj", "obj") and child.index not in found]
@@ -67,14 +75,14 @@ class ValueRule(ExtractionRule):
 
     @staticmethod
     def _described_noun(sentence, predicate: Token, mentions: dict, referents: Referents) -> dict:
-        """\"a side 9 cm\", \"with the base 4 cm\": the quantity stands right after the noun it measures,
-        so the noun is the only subject and the clause has no verb."""
+        """«Сторона 9 см», «з основою 4 см»: число стоїть одразу після іменника, який воно міряє, тож
+        іменник — єдиний підмет, а дієслова в реченні немає."""
         mention = referents.of(sentence, predicate, mentions)
         return {} if mention is None else {predicate.index: mention}
 
     @staticmethod
     def _distribute(sentence, subjects: list, mentions: dict, total: int, draft: ProblemDraft) -> list:
-        """At most one subject may be a plural without a number: it takes the values that are left."""
+        """Щонайбільше один підмет може бути множиною без числа: він забирає те, що лишилося."""
         open_ones = [item for item in subjects if item.count is None]
         rest = total - sum(item.count for item in subjects if item.count is not None)
         if len(open_ones) > 1 or (open_ones and rest < 2) or (not open_ones and rest != 0):
@@ -87,6 +95,7 @@ class ValueRule(ExtractionRule):
         return magnitudes
 
     def _check_unit(self, magnitude, unit: str) -> None:
+        """Одиниця мусить відповідати величині: довжину не міряють градусами."""
         kind = {"degrees": "angle", "area": "area", "perimeter": "perimeter"}.get(magnitude.measure, "segment")
         if unit not in self._reference_units[kind]:
             raise ExtractionError(f"{magnitude.measure} cannot be measured in {unit!r}")

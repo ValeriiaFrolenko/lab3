@@ -1,3 +1,9 @@
+"""Запуск усього банку через конвеєр заради збереження розмітки.
+
+`BankRunner` проганяє кожну задачу й зберігає те, що дав останній крок. Використовується для
+наповнення снапшоту розміткою: після одного такого прогону банк можна розв'язувати офлайн.
+"""
+
 import re
 from pathlib import Path
 
@@ -6,7 +12,7 @@ from geosolver.pipeline.pipeline import Pipeline
 
 
 class BankRunner:
-    """Runs every task of the bank through a pipeline and saves the results of the last step."""
+    """Проганяє всі задачи банку через конвеєр і зберігає результати останнього кроку."""
 
     MODEL_COMMENT = re.compile(r"^# udpipe_model = (.+)$", re.MULTILINE)
 
@@ -16,6 +22,7 @@ class BankRunner:
         self._progress = progress
 
     def run(self, tasks: list) -> Path:
+        """Зберігає по файлу на задачу й повертає шлях до підсумкового файлу."""
         self._output_dir.mkdir(parents=True, exist_ok=True)
         results = [(task, self._run_task(task)) for task in tasks]
         summary = self._output_dir / "all.txt"
@@ -23,22 +30,26 @@ class BankRunner:
         return summary
 
     def _run_task(self, task) -> ProblemState:
+        """Одна задача: файл із розміткою й стан для підсумку."""
         state = self._pipeline.run(task.text)
         (self._output_dir / f"{task.number:02d}.conllu").write_text(state.conllu, encoding="utf-8")
         self._progress(f"done {task.number}")
         return state
 
     def _summary(self, results: list) -> str:
+        """Підсумковий файл: назва моделі й короткий опис кожної задачи."""
         parts = [self._model_line(results[0][1])] if results else []
         parts += [self._entry(task, state) for task, state in results]
         return "\n".join(parts)
 
     def _model_line(self, state: ProblemState) -> str:
+        """Назва моделі, витягнута з розмітки."""
         match = self.MODEL_COMMENT.search(state.conllu)
         return f"Model: {match.group(1).strip() if match else 'unknown'}"
 
     @staticmethod
     def _entry(task, state: ProblemState) -> str:
+        """Опис однієї задачи разом із її розміткою."""
         lines = [f"=== {task.number}: {task.text}"]
         if state.entities is not None:
             lines += [

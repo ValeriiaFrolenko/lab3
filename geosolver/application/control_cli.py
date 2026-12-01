@@ -1,3 +1,9 @@
+"""Командний рядок оцінювання банку.
+
+Розв'язує задачи через сервіс UDPipe, кладе відповіді в снапшот і пише звіт із розподілом на
+чотири вердикти. Це той самий прогін, яким знімаються остаточні показники.
+"""
+
 import argparse
 import hashlib
 from pathlib import Path
@@ -8,8 +14,8 @@ from geosolver.bank.reader import BankReader
 
 
 class ControlCli:
-    """Command line: solves tasks of the bank with the UDPipe service and reports the verdicts. The markup
-    of the tasks is saved into the committed snapshot, so that later runs need no service."""
+    """Командний рядок: розв'язує задачи банку через сервіс UDPipe і звітує вердикти. Розмітка задач
+    зберігається в закомічений снапшот, тож наступні прогони працюють без сервісу."""
 
     REPORT_DIR = Path("data/reports")
 

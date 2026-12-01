@@ -1,3 +1,5 @@
+"""Правила про фігуру: назва й клас трикутника, кути за місцем, «один з …», трикутник із середніх ліній."""
+
 from geosolver.analysis.extraction.conllu import Sentence
 from geosolver.analysis.extraction.draft import SECOND_TRIANGLE, ProblemDraft
 from geosolver.analysis.extraction.mentions import Mention
@@ -8,8 +10,9 @@ from geosolver.model.statements import Construction, TriangleClass
 
 
 class MidlinesRule(ExtractionRule):
-    """"A triangle whose sides are the midlines of ..." is a second triangle. It is the nearest triangle
-    before "whose sides": UDPipe often attaches the relative clause to another noun."""
+    """«Трикутник, сторонами якого є середні лінії даного» — це окремий, другий трикутник. Береться
+    найближчий трикутник перед словами «сторони якого», бо UDPipe часто приєднує підрядне речення
+    до іншого іменника."""
 
     def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
         for line in [item for item in mentions.values() if item.kind == "midline"]:
@@ -31,12 +34,13 @@ class MidlinesRule(ExtractionRule):
 
     @staticmethod
     def _is_relative(sentence: Sentence, sides: Mention, draft: ProblemDraft) -> bool:
+        """Чи вводиться цей іменник займенником «якого/якими»."""
         pronoun = draft.lexicon["relative_pronoun"]
         return any(child.lemma == pronoun for child in sentence.children(sides.token))
 
 
 class TriangleRule(ExtractionRule):
-    """The name and the classes of a triangle."""
+    """Назва й клас трикутника, зокрема коли клас стоїть присудком: «трикутник PQR рівносторонній»."""
 
     def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
         for mention in [item for item in mentions.values() if item.kind == "triangle"]:
@@ -49,8 +53,10 @@ class TriangleRule(ExtractionRule):
                     draft.facts.append(fact)
             if mention.names:
                 self._name(mention, draft)
+        self._predicates(sentence, mentions, draft)
 
     def _name(self, mention: Mention, draft: ProblemDraft) -> None:
+        """Записує назву трикутника; два різні трикутники з різними назвами — помилка."""
         token = mention.names[0]
         name = draft.entities[token.form]
         draft.consume(token)
@@ -60,12 +66,26 @@ class TriangleRule(ExtractionRule):
         position = (-1, 0, 0) if mention.triangle == MAIN_TRIANGLE else mention.token.key + (0,)
         draft.add_element(position, Element(mention.triangle, "triangle", name, triangle=mention.triangle))
 
+    @staticmethod
+    def _predicates(sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
+        """«Трикутник PQR рівносторонній»: клас стоїть після трикутника як присудок."""
+        for word in [item for item in sentence.tokens if item.upos == "ADJ" and item.relation != "amod"]:
+            if not draft.lexicon.has("classes", word.lemma):
+                continue
+            subjects = [mentions[item.index] for item in sentence.children(word)
+                        if item.relation == "nsubj" and item.index in mentions and mentions[item.index].kind == "triangle"]
+            if len(subjects) == 1:
+                fact = TriangleClass(draft.lexicon.get("classes", word.lemma), subjects[0].triangle)
+                if fact not in draft.facts:
+                    draft.facts.append(fact)
+                draft.consume(word)
+
 
 class AnglePlaceRule(ExtractionRule):
-    """"The angle at the base", "the angle at the vertex": the noun after the preposition names no element,
-    it tells which angle of the triangle is meant. Word order is used because UDPipe often attaches
-    the phrase to the verb instead of the angle. A named place ("at the vertex A") is a different
-    construction and is left unread."""
+    """«Кут при основі», «кут при вершині»: іменник після прийменника не називає окремий елемент, він
+    вказує, про який кут трикутника йдеться. Порядок слів використовується тому, що UDPipe часто
+    приєднує цю фразу до дієслова, а не до кута. «При вершині A» — інша конструкція, вона не
+    читається."""
 
     def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
         places = draft.lexicon["angle_places"]
@@ -82,8 +102,8 @@ class AnglePlaceRule(ExtractionRule):
 
 
 class PartitiveRule(ExtractionRule):
-    """"One of the sides", "the smaller of the segments": the head word stands for one element of the
-    noun that depends on it."""
+    """«Один з катетів», «менший з відрізків»: головне слово позначає один елемент того іменника, який
+    від нього залежить."""
 
     def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
         for head in sentence.tokens:
@@ -102,7 +122,7 @@ class PartitiveRule(ExtractionRule):
 
 
 class NamedElementRule(ExtractionRule):
-    """An element that is only introduced by its name ("BK is a bisector") still exists."""
+    """Елемент, названий тільки іменем («BK — бісектриса»), теж існує."""
 
     def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
         for mention in mentions.values():

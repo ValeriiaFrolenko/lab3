@@ -1,3 +1,9 @@
+"""Джерело розмітки, що звертається до сервісу UDPipe 2 через HTTP.
+
+Відповідь сервісу містить назву моделі; якщо вона не збігається з налаштованою, це помилка —
+інакше можна було б непомітно отримати розмітку іншою моделлю.
+"""
+
 import json
 import urllib.error
 import urllib.parse
@@ -11,7 +17,7 @@ from geosolver.errors import UDPipeError
 
 
 class RestUDPipeSource(ConlluSource):
-    """UDPipe 2 REST service."""
+    """Сервіс UDPipe 2 (LINDAT)."""
 
     def __init__(self, settings: UDPipeSettings, timeout_seconds: int = 60):
         truststore.inject_into_ssl()
@@ -23,6 +29,7 @@ class RestUDPipeSource(ConlluSource):
         return self._settings.model
 
     def conllu(self, text: str) -> str:
+        """Розмітка тексту від сервісу."""
         answer = self._request(text)
         if answer.get("model") != self._settings.model:
             raise UDPipeError(
@@ -30,6 +37,7 @@ class RestUDPipeSource(ConlluSource):
         return answer["result"]
 
     def _request(self, text: str) -> dict:
+        """HTTP-запит до сервісу й розбір його відповіді."""
         payload = urllib.parse.urlencode({
             "data": text, "model": self._settings.model, "tokenizer": "", "tagger": "", "parser": "",
         }).encode("utf-8")

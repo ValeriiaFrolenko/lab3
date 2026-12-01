@@ -1,14 +1,21 @@
+"""Абстрактне джерело розмітки CoNLL-U.
+
+Усе, що перетворює текст на розмітку, реалізує цей інтерфейс — сервіс UDPipe, локальний файл,
+кеш або закомічений снапшот. Конвеєр не знає, звідки прийшла розмітка, і це дозволяє працювати
+офлайн, у тестах і з іншою моделлю, не змінюючи жодного кроку.
+"""
+
 from abc import ABC, abstractmethod
 
 
 class ConlluSource(ABC):
-    """Anything that turns text into CoNLL-U markup."""
+    """Усе, що перетворює текст на розмітку CoNLL-U."""
 
     @property
     @abstractmethod
     def identity(self) -> str:
-        """Identifies the model; used in cache keys so that results of different models never mix."""
+        """Ідентифікує модель; входить у ключ кешу, щоб результати різних моделей не змішувалися."""
 
     @abstractmethod
     def conllu(self, text: str) -> str:
-        """CoNLL-U markup of the text."""
+        """Розмітка CoNLL-U для тексту."""

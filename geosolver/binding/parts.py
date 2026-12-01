@@ -1,18 +1,29 @@
+"""Частини сторони, які утворює чевіана.
+
+Відрізок, що ділить сторону, розтинає її на дві частини. Вони створюються тут, щоб «менший з
+відрізків» мав із чим порівнюватися, а розв'язувач міг перевірити, на якому кінці сторони лежить
+кожна частина.
+"""
+
 from geosolver.binding.stage import BindingStage
 from geosolver.errors import BindingError
 from geosolver.model.elements import Element
 from geosolver.model.statements import Problem, Relation
+
+
 class PartsBuilder(BindingStage):
-    """A cevian that divides a side cuts it into two parts. They are created here, so that "the smaller of
-    the segments" has something to choose from."""
+    """Створює дві частини для кожної сторони, яку ділить чевіана."""
+
     def apply(self, problem: Problem) -> Problem:
         elements, facts = [], []
         for relation in problem.facts_of(Relation):
             if relation.kind == "divides":
                 self._parts(problem, relation, elements, facts)
         return problem.with_added(tuple(elements), tuple(facts))
+
     @staticmethod
     def _parts(problem: Problem, relation: Relation, elements: list, facts: list) -> None:
+        """Дві частини сторони з відношенням належності до неї."""
         if len(relation.objects) != 1:
             raise BindingError(f"{relation.subject!r} must divide exactly one side")
         side = relation.objects[0]

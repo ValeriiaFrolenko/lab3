@@ -1,3 +1,10 @@
+"""Задача в процесі збирання.
+
+`ProblemDraft` накопичує елементи, факти й запит, поки правила читають речення. Він також
+пам'ятає, які токени вже зрозуміли: завдяки цьому перевірка покриття бачить усе, що лишилося
+незрозумілим, і задача відхиляється, а не розв'язується навмання.
+"""
+
 from geosolver.analysis.extraction.conllu import Sentence, Token
 from geosolver.analysis.extraction.lexicon import Lexicon
 from geosolver.analysis.extraction.mentions import Mention
@@ -9,8 +16,7 @@ SECOND_TRIANGLE = "T2"
 
 
 class ProblemDraft:
-    """The problem while it is being collected. It remembers which tokens were understood, so that
-    nothing in the text can be ignored silently."""
+    """Задача, поки її збирають. Пам'ятає, які токени вже зрозуміли, щоб нічого не загубити мовчки."""
 
     def __init__(self, lexicon: Lexicon, schema: ElementSchema, entity_names: dict):
         self.lexicon = lexicon
@@ -19,26 +25,31 @@ class ProblemDraft:
         self.facts = []
         self.queries = []
         self.consumed = set()
-        self._elements = {}  # position -> Element
-        self._ids = {}  # token key of a mention -> ids of its elements
+        self._elements = {}  # позиція в тексті -> елемент
+        self._ids = {}  # ключ токена згадки -> ідентифікатори її елементів
 
     def consume(self, *tokens: Token) -> None:
+        """Позначає токени як зрозумілі."""
         self.consumed.update(token.key for token in tokens if token is not None)
 
     def use(self, mention: Mention) -> None:
+        """Позначає згадку й усі її означення як зрозумілі."""
         self.consume(mention.token, *mention.used)
 
     def add_element(self, position: tuple, element: Element) -> None:
+        """Додає елемент; позиція задає порядок, у якому елементи згадані в тексті."""
         self._elements[position] = element
 
     def elements(self) -> tuple:
+        """Усі елементи в порядку згадування."""
         return tuple(self._elements[position] for position in sorted(self._elements))
 
     def triangle_name(self) -> str:
+        """Назва головного трикутника, якщо текст її дав."""
         return next((item.name or "" for item in self._elements.values() if item.id == MAIN_TRIANGLE), "")
 
     def ids(self, mention: Mention, size: int | None = None) -> list:
-        """Ids of the elements the mention denotes; they are created on first use."""
+        """Ідентифікатори елементів, які позначає згадка; створюються при першому звертанні."""
         if mention.token.key not in self._ids:
             self._ids[mention.token.key] = self._create(mention, size or mention.count)
         known = self._ids[mention.token.key]
@@ -47,12 +58,15 @@ class ProblemDraft:
         return known
 
     def known_ids(self, mention: Mention) -> list:
+        """Уже створені ідентифікатори для згадки, без створення нових."""
         return self._ids.get(mention.token.key, [])
 
     def one(self, mention: Mention) -> str:
+        """Єдиний ідентифікатор; якщо елементів більше, це помилка."""
         return self.ids(mention, 1)[0]
 
     def _create(self, mention: Mention, size: int | None) -> list:
+        """Створює елементи для згадки й позначає їхні токени зрозумілими."""
         if mention.kind is None or mention.kind == "triangle":
             raise ExtractionError(f"It is not clear what element {mention.token.form!r} is")
         if size is None or (mention.names and len(mention.names) != size):
@@ -70,7 +84,7 @@ class ProblemDraft:
         return ids
 
     def target(self, sentence: Sentence, token: Token, mentions: dict, kind: str, size: int = 1) -> list:
-        """The objects of a relation: a pointer for "it" and "this side", otherwise elements."""
+        """Об'єкти відношення: вказівник для «неї» і «цієї сторони», інакше — самі елементи."""
         mention = mentions.get(token.index)
         if token.lemma in self.lexicon["anaphoric_pronouns"]:
             self.consume(token)
@@ -83,6 +97,7 @@ class ProblemDraft:
         return list(self.ids(mention, size))
 
     def magnitudes(self, sentence: Sentence, mention: Mention, mentions: dict, size: int | None) -> list:
+        """Вимірювані величини для згадки: довжини елементів, периметр, площа, радіус, діаметр."""
         if mention.measure is None:
             ids = self.ids(mention, size)
             return [Magnitude(item, self.schema.measures(mention.kind)[0]) for item in ids]
@@ -94,10 +109,12 @@ class ProblemDraft:
         return [Magnitude(self._circle(mention, owners), mention.measure)]
 
     def _figure(self, owners: list) -> str:
+        """Трикутник, до якого належить величина фігури."""
         triangles = [item for item in owners if item.kind == "triangle"]
         return triangles[0].triangle if triangles else MAIN_TRIANGLE
 
     def _circle(self, mention: Mention, owners: list) -> str:
+        """Коло, до якого належать радіус чи діаметр; мусить бути назване рівно одне."""
         circles = [item for item in owners if item.token.lemma in self.lexicon["kind_modifiers"]]
         if len(circles) != 1:
             raise ExtractionError(f"It is not clear which circle {mention.token.form!r} belongs to")

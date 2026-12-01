@@ -1,3 +1,13 @@
+"""Перевірка, що текст зрозуміли повністю.
+
+Система не має права мовчки пропустити слово: саме через пропущене слово з'являються хибні
+відповіді. Тому після всіх правил перевіряється два твердження:
+
+* кожен токен або зрозумілий, або явно позначений як такий, що не несе інформації;
+* коли один іменник-елемент залежить від іншого, якесь правило мусить бути встановило
+  зв'язок між ними — інакше елементи лишилися б, а зв'язок загубився б.
+"""
+
 from geosolver.analysis.extraction.conllu import Sentence, Token
 from geosolver.analysis.extraction.draft import ProblemDraft
 from geosolver.analysis.extraction.mentions import Mention
@@ -10,8 +20,8 @@ OPENING, CLOSING = "(", ")"
 
 
 class LinkCheck:
-    """When one element noun depends on another ("the altitude of the side AB"), some rule must have
-    stated how the two are related. Without this the elements would be kept and their link lost."""
+    """Коли один іменник-елемент залежить від іншого («висота сторони AB»), якесь правило мусить
+    сказати, як вони пов'язані. Без цього елементи лишилися б, а зв'язок між ними загубився б."""
 
     DEPENDENT = ("nmod", "obl")
 
@@ -32,6 +42,7 @@ class LinkCheck:
 
     @staticmethod
     def _linked(draft: ProblemDraft, first: Mention, second: Mention) -> bool:
+        """Чи є відношення, яке з'єднує ці два елементи."""
         ends = (set(draft.known_ids(first)), set(draft.known_ids(second)))
         for fact in draft.facts:
             if not isinstance(fact, Relation):
@@ -46,8 +57,8 @@ class LinkCheck:
 
 
 class CoverageCheck:
-    """Every word, number and name must have been understood by a rule or be listed as carrying no
-    information. Otherwise the problem is rejected: ignoring a word could change the answer."""
+    """Кожне слово, число й назва мусять бути зрозумілими або явно позначені як такі, що не несуть
+    інформації. Інакше задача відхиляється: пропущене слово могло б змінити відповідь."""
 
     def __init__(self, records: frozenset):
         self._records = records
@@ -64,6 +75,7 @@ class CoverageCheck:
             LinkCheck().check(sentence, found, draft)
 
     def _understood(self, token: Token, draft: ProblemDraft) -> bool:
+        """Токен або вжито правилом, або він не несе геометричного змісту."""
         lexicon = draft.lexicon
         return (
             token.key in draft.consumed or token.upos == PUNCTUATION or token.form in self._records
@@ -72,7 +84,8 @@ class CoverageCheck:
         )
 
     def _record_context(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
-        """"The side REC1" and "given REC1": the record itself carries the information."""
+        """«Сторона REC1» і «задано REC1»: сам запис несе інформацію, а іменник біля нього — лише
+        означення до нього."""
         for token in sentence.tokens:
             following = sentence.at(token.index + 1)
             mention = mentions.get(token.index)
@@ -83,6 +96,7 @@ class CoverageCheck:
                 draft.consume(token)
 
     def _phrases(self, sentence: Sentence, draft: ProblemDraft) -> None:
+        """Прибирає заздалегідь відомі фрази без геометричного змісту («за теоремою синусів»)."""
         lemmas = [token.lemma for token in sentence.tokens]
         for phrase in draft.lexicon["free_phrases"]:
             for start in range(len(lemmas) - len(phrase) + 1):
@@ -92,7 +106,7 @@ class CoverageCheck:
 
     @staticmethod
     def _unit_hint(sentence: Sentence, draft: ProblemDraft) -> None:
-        """"(in cm)" names the unit of the answer."""
+        """«(у см)» називає одиницю відповіді."""
         for token in sentence.tokens:
             window = [sentence.at(token.index + offset) for offset in range(4)]
             if None in window or window[0].form != OPENING or window[3].form != CLOSING:

@@ -1,3 +1,10 @@
+"""Числа з одиницями та їх групування.
+
+Одна умова часто дає кілька чисел одразу: «сторони 13, 14 і 15 см», «бічні сторони по 13 см»,
+«дві сторони 5 см і 7 см». Цей модуль збирає такі числа, приписує одиницю кожному (навіть якщо
+вона написана один раз у кінці переліку) і групує їх за словом, до якого вони належать.
+"""
+
 from dataclasses import dataclass
 
 from geosolver.analysis.extraction.conllu import Sentence, Token
@@ -7,16 +14,17 @@ from geosolver.errors import ExtractionError
 
 @dataclass(frozen=True)
 class FoundQuantity:
-    """A number followed by a unit. The unit token is the one UDPipe links to the rest of the sentence."""
+    """Число з одиницею. Токен одиниці — той, який UDPipe зв'язав із рештою речення."""
+
     number: Token
     token: Token
     value: float
     unit: str
-    each: bool = False  # "by 13 cm": the value belongs to every element of the plural noun
+    each: bool = False  # «по 13 см»: значення належить кожному елементу множини
 
 
 class QuantityGroups:
-    """Finds the numbers with units and groups those that one clause states together."""
+    """Знаходить числа з одиницями й групує ті, які одна умова подає разом."""
 
     SAME_CLAUSE = ("conj", "obj", "nsubj", "appos")
 
@@ -24,7 +32,7 @@ class QuantityGroups:
         self._lexicon = lexicon
 
     def find(self, sentence: Sentence) -> dict:
-        """unit token index -> FoundQuantity"""
+        """Позиція токена одиниці -> знайдене число."""
         found = {}
         for number in sentence.tokens:
             unit_token = sentence.at(number.index + 1)
@@ -40,8 +48,8 @@ class QuantityGroups:
         return found
 
     def _share_units(self, sentence: Sentence, found: dict) -> None:
-        """"13, 14 and 15 cm": the unit written once after an enumeration belongs to every number of it.
-        A number without a unit of its own takes the unit of the number that follows it."""
+        """«13, 14 і 15 см»: одиниця, написана один раз після переліку, належить кожному числу.
+        Число без власної одиниці бере одиницю в найближчого числа праворуч."""
         links = self._lexicon["enumeration_links"]
         for carrier in [item for item in found.values() if not item.each]:
             position = carrier.number.index
@@ -56,11 +64,12 @@ class QuantityGroups:
                 position = previous.index
 
     def _has_unit(self, sentence: Sentence, number: Token) -> bool:
+        """Чи має це число власну одиницю одразу після себе."""
         following = sentence.at(number.index + 1)
         return following is not None and self._lexicon.unit_of(following.form) is not None
 
     def group(self, sentence: Sentence, found: dict) -> dict:
-        """predicate token index -> quantities in text order"""
+        """Позиція слова, до якого належать числа -> числа в порядку тексту."""
         groups = {}
         for index in sorted(found):
             predicate = self._predicate(sentence, found[index].token, found)
@@ -68,8 +77,8 @@ class QuantityGroups:
         return groups
 
     def _predicate(self, sentence: Sentence, token: Token, found: dict) -> Token:
-        """The word whose subjects the quantity describes: the quantity itself when it has its own
-        subject ("the altitude - 21 cm"), otherwise the verb it depends on."""
+        """Слово, до якого належить число: сам іменник, якщо число стоїть одразу після нього
+        («висота — 21 см»), інакше дієслово, від якого воно залежить."""
         adjacent = self._adjacent_noun(sentence, token, found)
         if adjacent is not None:
             return adjacent
@@ -87,9 +96,9 @@ class QuantityGroups:
         raise ExtractionError("The dependency tree has a cycle")
 
     def _adjacent_noun(self, sentence: Sentence, token: Token, found: dict) -> Token | None:
-        """"With the base 10 cm and the lateral side 13 cm": UDPipe may hang both numbers on the first
-        noun. When the tree names one element noun and another one stands right before the number,
-        the number measures the noun it follows."""
+        """«З основою 10 см і бічною стороною 13 см»: UDPipe може приєднати обидва числа до першого
+        іменника. Якщо в дереві стоїть один іменник-елемент, а перед числом — інший, число міряє
+        той іменник, після якого воно стоїть."""
         elements = self._lexicon["elements"]
         head = sentence.head_of(token)
         before = sentence.at(found[token.index].number.index - 1)
@@ -99,6 +108,7 @@ class QuantityGroups:
 
     @staticmethod
     def _has_own_subject(sentence: Sentence, token: Token, found: dict) -> bool:
+        """Чи має це слово власний підмет (який не є числом)."""
         return any(child.relation == "nsubj" and child.index not in found for child in sentence.children(token))
 
     @staticmethod

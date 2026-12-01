@@ -1,7 +1,18 @@
+"""Один етап зв'язування.
+
+Зв'язування — це послідовність стадій; кожна отримує задачу й повертає нову. Початкова задача
+ніколи не змінюється — так будь-яку стадію можна переставити або замінити, не хвилюючись, що
+вона таємно зіпсувала попередній стан.
+"""
+
 from abc import ABC, abstractmethod
+
 from geosolver.model.statements import Problem
+
+
 class BindingStage(ABC):
-    """One stage of binding. It returns a new problem; the given one is never modified."""
+    """Один етап зв'язування. Повертає нову задачу; передану не змінює."""
+
     @abstractmethod
     def apply(self, problem: Problem) -> Problem:
-        """Returns the problem after this stage."""
+        """Повертає задачу після цього етапу."""

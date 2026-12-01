@@ -1,9 +1,16 @@
+"""Командний рядок аналізу одного тексту.
+
+Показує, що кожен етап конвеєра зробив із задачею: текст після препроцесингу, знайдені сутності,
+формальні записи, елементи, факти, запит і відповідь. Це основний інструмент, щоб зрозуміти,
+чому задача розв'язалася саме так — або чому система відмовилась.
+"""
+
 from geosolver.application.factory import ApplicationFactory
 from geosolver.errors import GeosolverError
 
 
 class AnalysisCli:
-    """Command line: shows what the analysis stages make of one problem text."""
+    """Командний рядок: показує, що етапи аналізу роблять з одним текстом задачи."""
 
     def run(self, argv: list) -> int:
         text = " ".join(argv).strip()

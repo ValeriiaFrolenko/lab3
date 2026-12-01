@@ -1,3 +1,11 @@
+"""Згадки елементів у реченні.
+
+`Mention` — це іменник, який позначає елемент трикутника, разом з усім, що про нього сказали
+означення: вид («коло» → вписане), роль («катет» → катет), уточнення («менший»), назву (`AB`),
+клас («рівносторонній»). `MentionFinder` збирає такі згадки з речення, орієнтуючись на словник,
+а не на кожну фразу окремо.
+"""
+
 from dataclasses import dataclass, field
 
 from geosolver.analysis.extraction.conllu import Sentence, Token
@@ -6,29 +14,31 @@ from geosolver.analysis.extraction.lexicon import Lexicon
 
 @dataclass
 class Mention:
-    """A noun that denotes elements of the triangle, with everything its modifiers say about them."""
+    """Іменник, що позначає елементи трикутника, разом зі сказаним про нього."""
+
     token: Token
-    kind: str | None = None  # None: a figure measure, or a circle whose kind is not stated
+    kind: str | None = None  # None: величина фігури або коло, вид якого не названо
     role: str | None = None
     selector: str | None = None
     measure: str | None = None  # perimeter, area, radius, diameter
-    count: int | None = 1  # None: a plural whose number is not stated
-    names: list = field(default_factory=list)  # placeholder tokens
+    count: int | None = 1  # None: множина, кількість якої не названо
+    names: list = field(default_factory=list)  # токени-плейсхолдери назв
     classes: list = field(default_factory=list)
-    anaphoric: bool = False
-    counted: bool = False  # the number of elements is written as a word
+    anaphoric: bool = False  # «ця сторона»
+    counted: bool = False  # кількість елементів записана словом
     triangle: str = "T"
-    used: list = field(default_factory=list)  # modifier tokens that were understood
+    used: list = field(default_factory=list)  # означення, які вже зрозуміли
 
 
 class MentionFinder:
-    """Creates mentions from the nouns of a sentence that the lexicon knows."""
+    """Створює згадки з тих іменників речення, які знає словник."""
 
     def __init__(self, lexicon: Lexicon, entity_names: dict):
         self._lexicon = lexicon
         self._entities = entity_names
 
     def find(self, sentence: Sentence) -> dict:
+        """Позиція токена -> згадка."""
         found = {}
         for token in sentence.tokens:
             mention = self._mention(token)
@@ -39,6 +49,7 @@ class MentionFinder:
         return found
 
     def _mention(self, token: Token) -> Mention | None:
+        """Згадка, якщо іменник є величиною або елементом зі словника."""
         if token.upos != "NOUN":
             return None
         if self._lexicon.has("measures", token.lemma):
@@ -49,6 +60,7 @@ class MentionFinder:
         return Mention(token, kind=entry["kind"], role=entry.get("role"))
 
     def _modifiers(self, sentence: Sentence, mention: Mention) -> None:
+        """Збирає означення, які залежать від іменника."""
         for child in sentence.children(mention.token):
             if self._modifier(mention, child):
                 mention.used.append(child)
@@ -58,8 +70,8 @@ class MentionFinder:
             mention.count = None
 
     def _following_modifier(self, sentence: Sentence, mention: Mention) -> None:
-        """"The circle, inscribed in ...": UDPipe may attach the participle to the noun before the circle.
-        A word that follows the noun, with at most a comma between them, still describes it."""
+        """«Коло, вписане в …»: UDPipe може приєднати дієприкметник до іменника перед колом.
+        Слово, яке йде за іменником через щонайбільше одну кому, усе одно його описує."""
         index = mention.token.index + 1
         if sentence.at(index) is not None and sentence.at(index).form == ",":
             index += 1
@@ -69,6 +81,7 @@ class MentionFinder:
                 mention.used.append(word)
 
     def _modifier(self, mention: Mention, child: Token) -> bool:
+        """Розпізнає одне означення й записує його в згадку."""
         lemma, lexicon = child.lemma, self._lexicon
         if lemma in (lexicon.get("kind_modifiers", mention.token.lemma) or {}):
             mention.kind = lexicon.get("kind_modifiers", mention.token.lemma)[lemma]
@@ -87,8 +100,8 @@ class MentionFinder:
         return True
 
     def _names(self, sentence: Sentence, mention: Mention) -> None:
-        """Names written after the noun ("sides AB and BC") or before it with a dash ("BD - bisector").
-        Word order is used here because UDPipe attaches placeholders unreliably."""
+        """Назви після іменника («сторони AB і BC») або перед ним через тире («BD — бісектриса»).
+        Порядок слів використовується тому, що плейсхолдери UDPipe приєднує ненадійно."""
         index = mention.token.index + 1
         while self._is_name(sentence.at(index)):
             mention.names.append(sentence.at(index))

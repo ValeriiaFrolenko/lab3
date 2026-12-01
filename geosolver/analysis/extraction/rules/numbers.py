@@ -1,3 +1,10 @@
+"""Відношення «щодо»: сторони або кути трикутника відносяться як числа.
+
+«Сторони відносяться як 2 : 3 : 4» задає пропорцію між трьома елементами, а не рівність. Правило
+знаходить ланцюжок «число : число : число» і записує його як `GroupRatio` разом з елементами,
+до яких він належить.
+"""
+
 from geosolver.analysis.extraction.conllu import Sentence, Token
 from geosolver.analysis.extraction.draft import ProblemDraft
 from geosolver.analysis.extraction.rules.base import ExtractionRule
@@ -8,7 +15,7 @@ COLON = ":"
 
 
 class RatioRule(ExtractionRule):
-    """"The sides relate as 2 : 3 : 4"."""
+    """«Сторони відносяться як 2 : 3 : 4»."""
 
     def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
         for chain in self._chains(sentence):
@@ -23,7 +30,7 @@ class RatioRule(ExtractionRule):
 
     @staticmethod
     def _chains(sentence: Sentence) -> list:
-        """Runs of tokens number : number : number."""
+        """Послідовності токенів «число : число : число»."""
         chains, index = [], 1
         while index <= len(sentence.tokens):
             chain = [sentence.at(index)]
@@ -38,6 +45,7 @@ class RatioRule(ExtractionRule):
 
     @staticmethod
     def _verb(sentence: Sentence, token: Token, draft: ProblemDraft) -> Token | None:
+        """Дієслово «відносяться», до якого належить ланцюжок чисел."""
         seen = set()
         while token is not None and token.index not in seen:
             if token.lemma in draft.lexicon["ratio_verbs"]:

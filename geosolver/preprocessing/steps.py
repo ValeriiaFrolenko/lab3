@@ -1,3 +1,10 @@
+"""Кроки препроцесингу: підготовка «сирого» тексту до розбору.
+
+Кожен крок — окремий `PipelineStep`, який змінює лише поле `text` (а `ExtractEntities` ще й
+`entities`). Усі шаблони й слова задані даними в `resources/uk.json`, тому цей модуль не містить
+жодної прив'язки до конкретної мови.
+"""
+
 import re
 import unicodedata
 
@@ -10,12 +17,12 @@ WHITESPACE = re.compile(r"\s+")
 
 
 class NormalizeCharacters(PipelineStep):
-    """Unicode form, character variants, whitespace and decimal comma."""
+    """Уніфікація символів, пробілів і десяткової коми."""
 
     name = "normalize_characters"
     requires = frozenset({"text"})
     provides = frozenset({"text"})
-    # Three or more numbers joined by commas are a list, so none of those commas is a decimal one.
+    # Три й більше чисел підряд через кому — це перелік, тож жодна з тих ком не десяткова.
     NUMBER_CHAIN = re.compile(r"(?<![\d.,])\d+(?:,\d+)+(?![\d])")
 
     def __init__(self, rules: Rules):
@@ -28,12 +35,13 @@ class NormalizeCharacters(PipelineStep):
 
     @staticmethod
     def _decimal(match) -> str:
+        """Одиничну кому між цифрами вважаємо десятковою; коми в переліку не чіпаємо."""
         number = match.group()
         return number.replace(",", ".") if number.count(",") == 1 else number
 
 
 class RemoveServicePhrases(PipelineStep):
-    """Removes phrases that only refer to the figure."""
+    """Прибирає фрази, які лише посилаються на рисунок: «(див. рисунок)», «На рисунку зображено»."""
 
     name = "remove_service_phrases"
     requires = frozenset({"text"})
@@ -50,6 +58,7 @@ class RemoveServicePhrases(PipelineStep):
 
     @staticmethod
     def _remove(phrase, text: str) -> str:
+        """Якщо фразу прибрано на початку речення, першу літеру наступного слова робимо великою."""
         group = phrase.capitalize_group
         if group is None:
             return phrase.pattern.sub(phrase.replacement, text)
@@ -57,7 +66,7 @@ class RemoveServicePhrases(PipelineStep):
 
 
 class ReplaceTriangleSigns(PipelineStep):
-    """Writes the triangle signs as words."""
+    """Пише знак трикутника △ словом «трикутник» у потрібному відмінку."""
 
     name = "replace_triangle_signs"
     requires = frozenset({"text"})
@@ -71,11 +80,12 @@ class ReplaceTriangleSigns(PipelineStep):
         return state.with_values(text=self._signs.pattern.sub(self._replace, text))
 
     def _replace(self, match) -> str:
+        """Відмінок обирається за текстом, який стоїть перед знаком."""
         return self._signs.word_before(match.string[: match.start()])
 
 
 class FixHomoglyphs(PipelineStep):
-    """Cyrillic look-alike capitals in point and segment names become Latin letters."""
+    """Кириличні літери, схожі на латинські, у назвах точок стають латинськими."""
 
     name = "fix_homoglyphs"
     requires = frozenset({"text"})
@@ -96,21 +106,24 @@ class FixHomoglyphs(PipelineStep):
         return state.with_values(text=self._conjunction.sub(self._convert_conjunction, text))
 
     def _convert_name(self, match) -> str:
+        """Назва з кількох літер: «АВС» → «ABC»."""
         return "".join(self._mapping.get(char, char) for char in match.group())
 
     def _convert_letter(self, match) -> str:
+        """Одна літера після слова «кут», «точка», «вершина» тощо."""
         return match.group("context") + self._mapping[match.group("letter")]
 
     def _convert_list(self, match) -> str:
-        """Conjunctions are lowercase, so mapping capitals touches the names only."""
+        """Список назв через кому й сполучник. Сполучники з маленької літери, тож зачіпаємо лише назви."""
         return match.group("context") + "".join(self._mapping.get(char, char) for char in match.group("items"))
 
     def _convert_conjunction(self, match) -> str:
+        """Латинська «i» між двома назвами — це українське «і», набране не тією розкладкою."""
         return match.group("left") + self._conjunction_word
 
 
 class ExtractEntities(PipelineStep):
-    """Replaces names of points, segments and angles with placeholders."""
+    """Замінює назви точок, відрізків і кутів плейсхолдерами `ENT1`, `ENT2`…"""
 
     name = "extract_entities"
     requires = frozenset({"text"})
@@ -127,7 +140,7 @@ class ExtractEntities(PipelineStep):
 
 
 class NormalizeUnits(PipelineStep):
-    """Unit symbols become words and numbers are separated from the units written next to them."""
+    """Символи одиниць стають словами, а число відокремлюється від одиниці пробілом."""
 
     name = "normalize_units"
     requires = frozenset({"text"})
@@ -148,7 +161,7 @@ class NormalizeUnits(PipelineStep):
 
 
 class FixSpacing(PipelineStep):
-    """Spaces around ratios and colons, none before closing punctuation."""
+    """Пробіли навколо відношень і двокрапок; перед закритими розділовими знаками пробілу немає."""
 
     name = "fix_spacing"
     requires = frozenset({"text"})

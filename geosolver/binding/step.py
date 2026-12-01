@@ -1,10 +1,16 @@
+"""Крок конвеєра: зв'язування елементів.
+
+Вирішує, що саме позначає кожне слово й кожна назва задачі, і приводить задачу до вигляду,
+з яким може працювати розв'язувач.
+"""
+
 from geosolver.binding.binder import Binder
 from geosolver.model.state import ProblemState
 from geosolver.pipeline.step import PipelineStep
 
 
 class BindElements(PipelineStep):
-    """Decides which element every word and name of the problem stands for."""
+    """Вирішує, що позначає кожне слово й кожна назва задачі."""
 
     name = "bind_elements"
     requires = frozenset({"problem"})

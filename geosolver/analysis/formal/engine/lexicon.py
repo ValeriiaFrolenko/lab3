@@ -1,3 +1,9 @@
+"""Лексична таблиця для пошуку формальних записів у тексті.
+
+Текст ділиться на «формальні» токени (назви, числа, одиниці, оператори) і «прозу» (усе інше).
+Саме за цією таблицею локатор розуміє, де запис починається й де закінчується.
+"""
+
 import re
 from dataclasses import dataclass
 
@@ -7,24 +13,30 @@ PROSE = r"(?P<prose>\w+|[^\w\s])"
 
 @dataclass(frozen=True)
 class TokenSpec:
-    kind: str  # "name", "number", "unit", "prefix", "operator" or "contextual"
+    """Опис одного виду токена: вид, шаблон і чи може він відкривати запис."""
+
+    kind: str  # "name", "number", "unit", "prefix", "operator" або "contextual"
     pattern: str
-    anchor: bool = False  # a group of formal tokens is a record only if it contains an anchor
+    anchor: bool = False  # група формальних токенів є записом, лише якщо містить якір
 
 
 @dataclass(frozen=True)
 class Lexeme:
-    spec: TokenSpec | None  # None for prose
+    """Знайдений у тексті токен або шматок прози."""
+
+    spec: TokenSpec | None  # None для прози
     start: int
     end: int
 
     @property
     def kind(self) -> str | None:
+        """Вид токена, або None для прози."""
         return None if self.spec is None else self.spec.kind
 
 
 class LexicalTable:
-    """Splits a text into formal lexemes and prose. When several expressions match, the one listed first wins."""
+    """Ділить текст на формальні токени й прозу. Якщо підходить кілька виразів, перемагає той,
+    що стоїть раніше в переліку."""
 
     def __init__(self, specs, substitutions: dict):
         self._specs = {}
@@ -38,6 +50,7 @@ class LexicalTable:
         self._pattern = re.compile("|".join(alternatives + [PROSE]))
 
     def split(self, text: str) -> list:
+        """Усі токени й проміжки прози в порядку тексту."""
         lexemes, position = [], 0
         while True:
             position = WHITESPACE.match(text, position).end()

@@ -1,26 +1,47 @@
+"""Елементи задачі та величини, які на них можна виміряти.
+
+Елемент описує один об'єкт умови так, як його назвав текст: вид (сторона, кут, висота…),
+назву, якщо вона є (`AB`, `B`), роль (катет, основа, кут при вершині…) і уточнення
+(менший, третій…). Що саме означають види, ролі й уточнення — визначено в онтології, а не тут.
+
+`Pointer` — це займенник («ця сторона», «вони»), який остаточно розкриває зв'язувач.
+`Magnitude` — те, що можна виміряти: довжина сторони, градусна міра кута, площа трикутника.
+"""
+
 from dataclasses import dataclass
-MAIN_TRIANGLE = "T"  # the id of the triangle the problem is about
+
+MAIN_TRIANGLE = "T"  # ідентифікатор трикутника, про який ідеться в задачі
+
+
 @dataclass(frozen=True)
 class Element:
-    """One object of the problem as the text describes it: a kind, a name if it has one, a role and a
-    selector. What kinds, roles and selectors mean is defined by the ontology, not here.
-    A triangle element belongs to itself, so its id is also its `triangle`."""
+    """Один об'єкт задачі: вид, назва, роль і уточнення."""
+
     id: str
     kind: str  # triangle, side, angle, altitude, median, bisector, point, incircle...
-    name: str | None = None  # AB, B, BAC; absent for "the legs", "the third side"
+    name: str | None = None  # AB, B, BAC; відсутня для «катети», «третя сторона»
     role: str | None = None  # leg, hypotenuse, base, lateral, exterior...
     selector: str | None = None  # smaller, smallest, third, unknown...
     triangle: str = MAIN_TRIANGLE
+
+
 @dataclass(frozen=True)
 class Pointer:
-    """"This side", "them": the last `count` elements of the kind that were mentioned before.
-    The binder replaces it with element ids."""
+    """«Ця сторона», «вони»: останні `count` елементів цього виду, згадані раніше.
+
+    Зв'язувач замінює вказівник на конкретні елементи."""
+
     kind: str
     count: int = 1
+
+
 @dataclass(frozen=True)
 class Magnitude:
-    """What can be measured: the length of a side, the measure of an angle, the area of a triangle."""
+    """Те, що можна виміряти: довжина сторони, міра кута, площа трикутника."""
+
     element: str
     measure: str  # length, degrees, perimeter, area, radius, diameter
+
     def remap(self, mapping: dict) -> "Magnitude":
+        """Той самий вимір, але для елемента, на який його перенаправили."""
         return Magnitude(mapping.get(self.element, self.element), self.measure)

@@ -1,3 +1,10 @@
+"""Семантичні дії граматики записів.
+
+Кожне правило граматики має метод із тим самим іменем. Метод будує вузол виразу: суму, добуток,
+відношення, число з одиницею. Назви тут ще сирі (`RawReference`) — перевірить їх семантичний
+аналіз, коли буде відомо, що цей плейсхолдер означає.
+"""
+
 from dataclasses import dataclass
 
 from lark import Transformer
@@ -10,21 +17,22 @@ PLUS = "+"
 
 @dataclass(frozen=True)
 class RawReference:
-    """A name in a record that is not yet checked against the entity dictionary."""
+    """Назва в записі, ще не звірена зі словником назв."""
+
     kind: str
     placeholder: str
     position: int
 
 
 class RecordActions(Transformer):
-    """Semantic actions of the record grammar: one method per rule or rule alias."""
+    """Семантичні дії граматики записів: по одному методу на правило або його псевдонім."""
 
     def __init__(self, vocabulary: Vocabulary):
         super().__init__()
         self._units = vocabulary.units
 
     def chain(self, sides):
-        """a = b = c states two equations: a = b and b = c."""
+        """`a = b = c` задає два рівняння: `a = b` і `b = c`."""
         return tuple(Equation(left, right) for left, right in zip(sides, sides[1:]))
 
     def ratio(self, parts):
@@ -71,4 +79,5 @@ class RecordActions(Transformer):
 
     @staticmethod
     def _reference(kind: str, token) -> RawReference:
+        """Сире посилання на назву разом із позицією — для зрозумілих повідомлень про помилки."""
         return RawReference(kind, str(token), token.start_pos)

@@ -1,3 +1,11 @@
+"""Пошук меж формальних записів у прозі.
+
+Запис ніколи не скорочується, щоб його вдалося розібрати: межею є або проза, або два операнди,
+що стоять поряд без оператора. Завдяки цьому справжні помилки в записі видно як помилку, а не
+виправляються мовчки. Локатор також відхиляє випадки, де найімовірніша причина — пропущений
+розділювач або невідома одиниця.
+"""
+
 import re
 from dataclasses import dataclass
 
@@ -11,14 +19,15 @@ COEFFICIENT_TARGET = OPERAND_START
 
 @dataclass(frozen=True)
 class RecordSpan:
+    """Межі одного запису в тексті та його значення, побудоване діями граматики."""
+
     start: int
     end: int
-    value: object  # whatever the transformer of the record language builds
+    value: object
 
 
 class RecordLocator:
-    """Finds records in prose. A record is never shortened to make it parse: its boundaries are prose,
-    or two operands that stand next to each other without an operator."""
+    """Знаходить записи в тексті задачі."""
 
     def __init__(self, table, parser, bare_number_followers):
         self._table = table
@@ -26,6 +35,7 @@ class RecordLocator:
         self._followers = frozenset(bare_number_followers)
 
     def locate(self, text: str) -> list:
+        """Усі записи тексту в порядку появи."""
         spans = []
         for chunk in self._chunks(self._table.split(text)):
             if any(lexeme.spec.anchor for lexeme in chunk):
@@ -33,6 +43,7 @@ class RecordLocator:
         return spans
 
     def _chunks(self, lexemes: list):
+        """Розбиває потік токенів на групи, кожна з яких може бути записом."""
         chunk = []
         for index, lexeme in enumerate(lexemes):
             if not self._is_formal(lexemes, index):
@@ -49,7 +60,7 @@ class RecordLocator:
 
     @classmethod
     def _is_formal(cls, lexemes: list, index: int) -> bool:
-        """A contextual symbol (a colon, a dash) is formal only between two formal lexemes."""
+        """Контекстний символ (двокрапка, тире) є формальним лише між двома формальними токенами."""
         kind = lexemes[index].kind
         if kind != "contextual":
             return kind is not None
@@ -58,6 +69,7 @@ class RecordLocator:
         return all(lexemes[near].kind not in (None, "contextual") for near in (index - 1, index + 1))
 
     def _span_of(self, text: str, chunk: list) -> RecordSpan:
+        """Межі запису й розібране значення."""
         start, end = chunk[0].start, chunk[-1].end
         self._reject_detached_coefficients(chunk)
         if chunk[-1].kind == "number":
@@ -66,12 +78,13 @@ class RecordLocator:
 
     @staticmethod
     def _reject_detached_coefficients(chunk: list) -> None:
-        """"2AB" is a product; in "= 5 AC =" a separator between two records is probably missing."""
+        """«2AB» — це добуток; у «= 5 AC =» найімовірніше бракує розділювача між двома записами."""
         for left, right in zip(chunk, chunk[1:]):
             if left.kind == "number" and right.kind in COEFFICIENT_TARGET and left.end != right.start:
                 raise FormalSyntaxError("Ambiguous number before a name: separator missing?", right.start)
 
     def _reject_unknown_unit(self, text: str, end: int) -> None:
+        """Число, після якого йде невідоме слово, — найімовірніше невідома одиниця."""
         following = FOLLOWING_WORD.match(text, end)
         if following and following.group(1).lower() not in self._followers:
             raise FormalSyntaxError(f"Unknown unit {following.group(1)!r}", following.start(1))

@@ -1,3 +1,10 @@
+"""Семантика формальних записів.
+
+Розібраний запис ще не означає нічого: `A = 5` може бути кутом або відрізком, а `ABCD` — не назва
+нічого. `SemanticAnalyzer` перетворює плейсхолдери на справжні назви й перевіряє, що кожна назва
+може позначати те, що каже запис, а одиниця відповідає величині.
+"""
+
 import re
 from dataclasses import fields, is_dataclass, replace
 
@@ -11,7 +18,7 @@ POINT = re.compile(r"[A-Z]")
 
 
 class SemanticAnalyzer:
-    """Resolves placeholders to names and checks that every name can denote what the record says."""
+    """Розкриває плейсхолдери в назви й перевіряє, що кожна назва може позначати те, що каже запис."""
 
     def __init__(self, vocabulary: Vocabulary):
         self._symbols = vocabulary.symbols
@@ -22,6 +29,7 @@ class SemanticAnalyzer:
         }
 
     def resolve(self, value, entities: EntityTable):
+        """Проходить деревом запису й замінює сирі посилання на справжні назви."""
         if isinstance(value, RawReference):
             return self._reference(value, entities)
         if isinstance(value, tuple):
@@ -34,7 +42,7 @@ class SemanticAnalyzer:
         return value
 
     def _checked(self, equation: Equation) -> Equation:
-        """A name equal to a number with a unit must have the dimension of that unit."""
+        """Назва, прирівняна до числа з одиницею, мусить мати розмірність цієї одиниці."""
         for name, number in ((equation.lhs, equation.rhs), (equation.rhs, equation.lhs)):
             if isinstance(name, Reference) and isinstance(number, Quantity) and number.unit is not None:
                 if number.unit not in self._reference_units[name.kind]:
@@ -42,6 +50,7 @@ class SemanticAnalyzer:
         return equation
 
     def _reference(self, raw: RawReference, entities: EntityTable) -> Reference:
+        """Справжня назва за плейсхолдером, з перевіркою, що вона може позначати потрібний вид."""
         name = entities.name_of(raw.placeholder)
         if name is None:
             raise FormalSemanticError(f"Unknown entity {raw.placeholder!r} (position {raw.position})")

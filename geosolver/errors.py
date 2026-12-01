@@ -1,29 +1,54 @@
+"""Помилки конвеєра.
+
+Усі помилки успадковують `GeosolverError`, щоб оцінювач банку міг відрізнити відмову системи
+(задача не зрозуміла або не має розв'язку) від збою коду чи сервісу. Відмова — це нормальний
+результат, збій — ні.
+"""
+
+
 class GeosolverError(Exception):
-    """Base class for errors raised by pipeline stages."""
+    """Спільний предок усіх помилок етапів конвеєра."""
+
+
 class PipelineError(GeosolverError):
-    """The pipeline is configured or used in a way that breaks the contract between steps."""
+    """Конвеєр налаштований або використаний так, що це порушує контракт між кроками."""
+
+
 class BankError(GeosolverError):
-    """The file of the problem bank does not have the expected format."""
+    """Файл банку задач має не той формат, який очікується."""
 
 
 class UDPipeError(GeosolverError):
-    """The UDPipe service could not be reached or returned an unexpected answer."""
+    """Сервіс UDPipe недоступний або повернув неочікувану відповідь."""
+
+
 class GrammarError(GeosolverError):
-    """A grammar given as data is defective: undefined symbols, conflicts, missing actions."""
+    """Граматика, задана даними, дефектна: невизначені символи, конфлікти, відсутні дії."""
+
+
 class FormalSyntaxError(GeosolverError):
-    """A formal record does not match the record grammar."""
+    """Формальний запис не відповідає граматиці записів."""
+
     def __init__(self, message: str, position: int = None):
         super().__init__(message if position is None else f"{message} (position {position})")
         self.position = position
+
+
 class FormalSemanticError(GeosolverError):
-    """A formal record is syntactically correct but has no valid geometric meaning."""
+    """Формальний запис синтаксично правильний, але не має геометричного змісту."""
+
+
 class TaxonomyError(GeosolverError):
-    """The taxonomy given as data is defective, or a problem uses a concept the taxonomy does not have."""
+    """Таксономія, задана даними, дефектна, або задача посилається на поняття, якого в ній немає."""
+
+
 class BindingError(GeosolverError):
-    """An element of the problem cannot be identified, or the described facts contradict each other."""
+    """Елемент задачі не вдається ототожнити, або описані факти суперечать один одному."""
+
+
 class SolvingError(GeosolverError):
-    """The problem cannot be solved: it is unsolvable with the known formulas, ambiguous or contradictory."""
+    """Задачу неможливо розв'язати: даних не вистачає, читання неоднозначні або умова суперечлива."""
 
 
 class ExtractionError(GeosolverError):
-    """The text cannot be turned into facts without guessing."""
+    """Текст не можна перетворити на факти без здогаду."""
