@@ -2,6 +2,10 @@ class GeosolverError(Exception):
     """Base class for errors raised by pipeline stages."""
 class PipelineError(GeosolverError):
     """The pipeline is configured or used in a way that breaks the contract between steps."""
+class BankError(GeosolverError):
+    """The file of the problem bank does not have the expected format."""
+
+
 class UDPipeError(GeosolverError):
     """The UDPipe service could not be reached or returned an unexpected answer."""
 class GrammarError(GeosolverError):

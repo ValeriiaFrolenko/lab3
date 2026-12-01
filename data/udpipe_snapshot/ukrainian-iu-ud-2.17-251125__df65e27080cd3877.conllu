@@ -1,0 +1,19 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = Трикутник ENT1 рівносторонній.
+1	Трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	3	nsubj	_	_
+2	ENT1	ENT1	X	X	Foreign=Yes	1	flat:title	_	_
+3	рівносторонній	рівносторонній	ADJ	Ao-msnf	Case=Nom|Gender=Masc|Number=Sing	0	root	_	SpaceAfter=No
+4	.	.	PUNCT	U	_	3	punct	_	_
+
+# sent_id = 2
+# text = Визначте його кут.
+1	Визначте	визначити	VERB	Vmem-2p	Aspect=Perf|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin	0	root	_	_
+2	його	його	DET	Pps3m-saa	Case=Acc|Gender=Masc|Number=Sing|Person=3|Poss=Yes|PronType=Prs|Uninflect=Yes	3	det	_	_
+3	кут	кут	NOUN	Ncmsan	Animacy=Inan|Case=Acc|Gender=Masc|Number=Sing	1	obj	_	SpaceAfter=No
+4	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+

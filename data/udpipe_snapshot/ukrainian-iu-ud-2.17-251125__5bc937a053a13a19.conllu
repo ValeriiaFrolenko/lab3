@@ -1,0 +1,26 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = У рівнобедреному трикутнику основа 12 см, бічна сторона 10 см.
+1	У	у	ADP	Spsl	Case=Loc	3	case	_	_
+2	рівнобедреному	рівнобедрений	ADJ	Ao-mslf	Case=Loc|Gender=Masc|Number=Sing	3	amod	_	_
+3	трикутнику	трикутник	NOUN	Ncmsln	Animacy=Inan|Case=Loc|Gender=Masc|Number=Sing	6	obl	_	_
+4	основа	основа	NOUN	Ncfsnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Sing	6	nsubj	_	_
+5	12	12	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	6	nummod:gov	_	_
+6	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	0	root	_	SpaceAfter=No
+7	,	,	PUNCT	U	_	11	punct	_	_
+8	бічна	бічний	ADJ	Ao-fsns	Case=Nom|Gender=Fem|Number=Sing	9	amod	_	_
+9	сторона	сторона	NOUN	Ncfsnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Sing	11	nsubj	_	_
+10	10	10	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	11	nummod:gov	_	_
+11	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	6	conj	_	SpaceAfter=No
+12	.	.	PUNCT	U	_	6	punct	_	_
+
+# sent_id = 2
+# text = Обчисліть площу.
+1	Обчисліть	обчислити	VERB	Vmem-2p	Aspect=Perf|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin	0	root	_	_
+2	площу	площа	NOUN	Ncfsan	Animacy=Inan|Case=Acc|Gender=Fem|Number=Sing	1	obj	_	SpaceAfter=No
+3	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+

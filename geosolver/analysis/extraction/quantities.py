@@ -44,6 +44,9 @@ class QuantityGroups:
     def _predicate(self, sentence: Sentence, token: Token, found: dict) -> Token:
         """The word whose subjects the quantity describes: the quantity itself when it has its own
         subject ("the altitude - 21 cm"), otherwise the verb it depends on."""
+        adjacent = self._adjacent_noun(sentence, token, found)
+        if adjacent is not None:
+            return adjacent
         seen = set()
         while token.index not in seen:
             seen.add(token.index)
@@ -56,6 +59,17 @@ class QuantityGroups:
                 return head
             token = head
         raise ExtractionError("The dependency tree has a cycle")
+
+    def _adjacent_noun(self, sentence: Sentence, token: Token, found: dict) -> Token | None:
+        """"With the base 10 cm and the lateral side 13 cm": UDPipe may hang both numbers on the first
+        noun. When the tree names one element noun and another one stands right before the number,
+        the number measures the noun it follows."""
+        elements = self._lexicon["elements"]
+        head = sentence.head_of(token)
+        before = sentence.at(found[token.index].number.index - 1)
+        if head is None or before is None or before.index == head.index:
+            return None
+        return before if head.lemma in elements and before.lemma in elements else None
 
     @staticmethod
     def _has_own_subject(sentence: Sentence, token: Token, found: dict) -> bool:

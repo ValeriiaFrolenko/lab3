@@ -1,0 +1,30 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = У трикутнику ENT1 точки ENT2 і ENT3 — середини сторін ENT4 і ENT5, REC1.
+1	У	у	ADP	Spsl	Case=Loc	2	case	_	_
+2	трикутнику	трикутник	NOUN	Ncmsln	Animacy=Inan|Case=Loc|Gender=Masc|Number=Sing	9	orphan	_	_
+3	ENT1	ENT1	X	X	Foreign=Yes	2	flat:title	_	_
+4	точки	точка	NOUN	Ncfpnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Plur	9	nsubj	_	_
+5	ENT2	ENT2	X	X	Foreign=Yes	4	flat:title	_	_
+6	і	і	CCONJ	Ccs	_	7	cc	_	_
+7	ENT3	ENT3	X	X	Foreign=Yes	5	conj	_	_
+8	—	—	PUNCT	U	PunctType=Dash	9	punct	_	_
+9	середини	середина	NOUN	Ncfpnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Plur	0	root	_	_
+10	сторін	сторона	NOUN	Ncfpgn	Animacy=Inan|Case=Gen|Gender=Fem|Number=Plur	9	nmod	_	_
+11	ENT4	ENT4	X	X	Foreign=Yes	10	flat:title	_	_
+12	і	і	CCONJ	Ccs	_	13	cc	_	_
+13	ENT5	ENT5	X	X	Foreign=Yes	11	conj	_	SpaceAfter=No
+14	,	,	PUNCT	U	_	15	punct	_	_
+15	REC1	REC1	X	X	Foreign=Yes	9	conj	_	SpaceAfter=No
+16	.	.	PUNCT	U	_	9	punct	_	_
+
+# sent_id = 2
+# text = Знайдіть ENT7.
+1	Знайдіть	знайти	VERB	Vmem-2p	Aspect=Perf|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin	0	root	_	_
+2	ENT7	ENT7	X	X	Foreign=Yes	1	obj	_	SpaceAfter=No
+3	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+

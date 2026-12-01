@@ -1,0 +1,33 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = Трикутник ENT1; його сторони відносяться як 3 : 4 : 5, а периметр 48 см.
+1	Трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	0	root	_	_
+2	ENT1	ENT1	X	X	Foreign=Yes	1	flat:title	_	SpaceAfter=No
+3	;	;	PUNCT	U	_	6	punct	_	_
+4	його	його	DET	Pps3--pna	Case=Nom|Number=Plur|Person=3|Poss=Yes|PronType=Prs|Uninflect=Yes	5	det	_	_
+5	сторони	сторона	NOUN	Ncfpnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Plur	6	nsubj	_	_
+6	відносяться	відноситися	VERB	Vmpip3p	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	1	parataxis	_	_
+7	як	як	SCONJ	Css	_	8	mark	_	_
+8	3	3	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	6	advcl	_	_
+9	:	:	PUNCT	U	_	10	punct	_	_
+10	4	4	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	8	conj	_	_
+11	:	:	PUNCT	U	_	12	punct	_	_
+12	5	5	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	8	conj	_	SpaceAfter=No
+13	,	,	PUNCT	U	_	17	punct	_	_
+14	а	а	CCONJ	Ccs	_	17	cc	_	_
+15	периметр	периметр	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	17	nsubj	_	_
+16	48	48	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	17	nummod:gov	_	_
+17	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	6	conj	_	SpaceAfter=No
+18	.	.	PUNCT	U	_	1	punct	_	_
+
+# sent_id = 2
+# text = Знайдіть найбільшу сторону.
+1	Знайдіть	знайти	VERB	Vmem-2p	Aspect=Perf|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin	0	root	_	_
+2	найбільшу	найбільший	ADJ	Afsfsas	Case=Acc|Degree=Sup|Gender=Fem|Number=Sing	3	amod	_	_
+3	сторону	сторона	NOUN	Ncfsan	Animacy=Inan|Case=Acc|Gender=Fem|Number=Sing	1	obj	_	SpaceAfter=No
+4	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+

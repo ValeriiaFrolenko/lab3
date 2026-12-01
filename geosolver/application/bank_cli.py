@@ -15,7 +15,7 @@ class BankCli:
         arguments = self._parse(argv)
         name = "analysis" if arguments.preprocess or arguments.snapshot else "udpipe_only"
         pipeline = self._factory(arguments.snapshot).create_pipeline(name)
-        tasks = BankReader(arguments.bank).read()
+        tasks = BankReader(arguments.bank).read(arguments.task_set)
         summary = BankRunner(pipeline, Path(self.OUTPUT_DIRS[name])).run(tasks)
         print(f"Saved: {summary}")
         return 0
@@ -33,5 +33,7 @@ class BankCli:
                             help="run preprocessing and formal record extraction before UDPipe")
         parser.add_argument("--snapshot", action="store_true",
                             help="also save the markup of the analysis pipeline to data/udpipe_snapshot")
-        parser.add_argument("--bank", default="bank/bank.xlsx", help="path to the problem bank")
+        parser.add_argument("--bank", default="bank/tasks.xlsx", help="path to the problem bank")
+        parser.add_argument("--set", dest="task_set", default="bank", choices=("bank", "dev", "holdout"),
+                            help="the set of the bank to run")
         return parser.parse_args(argv)

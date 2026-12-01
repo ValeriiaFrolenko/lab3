@@ -44,7 +44,11 @@ class ElementResolver:
             raise SolvingError(f"Cannot tell to which side {element.kind} {element.id!r} is drawn")
         return self._side_token(angle).lower()
     def _midline_side(self, element: Element) -> str:
-        """A segment between the midpoints of two sides is parallel to the third side."""
+        """A midline is parallel to the side the text names; otherwise a segment between the midpoints
+        of two sides is parallel to the third side."""
+        parallel = self._index.target("parallel_to", element.id)
+        if parallel is not None:
+            return self._side_token(parallel)
         sides = []
         for letter in element.name or "":
             point = self._index.named("point", letter)

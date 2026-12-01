@@ -41,7 +41,19 @@ class NamedStage(SearchStage):
         for item in named:
             if not layout.vertices(item.triangle):
                 raise SolvingError(f"{item.name!r} is named but the triangle {item.triangle!r} has no letters")
+        for item in named:
+            self._check_half(item, layout.vertices(item.triangle))
         yield layout.with_slots({item.id: resolver.token(item, layout.vertices(item.triangle)) for item in named})
+
+    def _check_half(self, element, vertices: dict) -> None:
+        """ABD with a point D that is not a vertex is half of the angle B only if BD is its bisector."""
+        if element.kind != "angle" or not NameResolver.is_half(element, vertices):
+            return
+        vertex = element.name[1]
+        outer = [letter for letter in (element.name[0], element.name[2]) if letter not in vertices]
+        bisectors = [set(item.name or "") for item in self._index.of_kind("bisector")]
+        if len(outer) != 1 or {vertex, outer[0]} not in bisectors:
+            raise SolvingError(f"The angle {element.name!r} is not known to be cut off by a bisector")
 class FreeStage(SearchStage):
     """Sides or angles that have no name can be anywhere their role allows."""
     ALPHABETS = {"side": Slots.SIDES, "angle": Slots.VERTICES}

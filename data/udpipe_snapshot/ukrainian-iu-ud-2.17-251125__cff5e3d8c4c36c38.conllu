@@ -1,0 +1,27 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = Трикутник ENT1; сторони 3 см, 4 см, 8 см.
+1	Трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	0	root	_	_
+2	ENT1	ENT1	X	X	Foreign=Yes	1	flat:title	_	SpaceAfter=No
+3	;	;	PUNCT	U	_	4	punct	_	_
+4	сторони	сторона	NOUN	Ncfpnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Plur	1	appos	_	_
+5	3	3	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	6	nummod:gov	_	_
+6	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	1	parataxis	_	SpaceAfter=No
+7	,	,	PUNCT	U	_	9	punct	_	_
+8	4	4	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	9	nummod:gov	_	_
+9	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	6	conj	_	SpaceAfter=No
+10	,	,	PUNCT	U	_	12	punct	_	_
+11	8	8	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	12	nummod:gov	_	_
+12	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	6	conj	_	SpaceAfter=No
+13	.	.	PUNCT	U	_	1	punct	_	_
+
+# sent_id = 2
+# text = Знайдіть периметр.
+1	Знайдіть	знайти	VERB	Vmem-2p	Aspect=Perf|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin	0	root	_	_
+2	периметр	периметр	NOUN	Ncmsan	Animacy=Inan|Case=Acc|Gender=Masc|Number=Sing	1	obj	_	SpaceAfter=No
+3	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+

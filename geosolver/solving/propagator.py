@@ -1,6 +1,7 @@
 import sympy
 from geosolver.errors import SolvingError
 from geosolver.solving.equation import Equation, Numbers
+from geosolver.solving.linear import InconsistentSystem, LinearSystem
 class LayoutRejected(SolvingError):
     """The equations of one reading of the problem contradict each other."""
 class LinearStep:
@@ -11,10 +12,13 @@ class LinearStep:
         unknown = sorted({symbol for row in rows for symbol in row.free_symbols}, key=lambda item: item.name)
         if not rows:
             return False
-        solved = sympy.linsolve(rows, unknown)
-        if not solved:
-            raise LayoutRejected("The linear equations have no solution")
-        return self._store(unknown, next(iter(solved)), known)
+        system = LinearSystem([self._coefficients(row, unknown) for row in rows], len(unknown))
+        try:
+            determined = system.determined()
+        except InconsistentSystem:
+            raise LayoutRejected("The linear equations have no solution") from None
+        return self._store({unknown[column]: value for column, value in determined.items()}, known)
+
     @staticmethod
     def _row(equation: Equation, known: dict):
         expression = equation.substituted(known)
@@ -25,17 +29,30 @@ class LinearStep:
             return expression if sympy.Poly(expression, *unknown).total_degree() <= 1 else None
         except sympy.PolynomialError:
             return None
+
     @staticmethod
-    def _store(unknown: list, values: tuple, known: dict) -> bool:
+    def _coefficients(row, unknown: list) -> list:
+        """The numbers of one equation: a coefficient per unknown, then the right-hand side."""
+        constant = row.xreplace({symbol: sympy.S.Zero for symbol in unknown})
+        values = [row.diff(symbol) for symbol in unknown] + [-constant]
+        numbers = [Numbers.real(value) for value in values]
+        if None in numbers:
+            raise LayoutRejected(f"{row} has a coefficient that is not a real number")
+        return numbers
+
+    @staticmethod
+    def _store(values: dict, known: dict) -> bool:
         progress = False
-        for symbol, value in zip(unknown, values):
-            if value.free_symbols or symbol in known:
+        for symbol, value in values.items():
+            if symbol in known:
                 continue
             if not Numbers.positive(value):
                 raise LayoutRejected(f"{symbol} would not be positive")
-            known[symbol] = Numbers.tidy(value)
+            known[symbol] = sympy.Float(value, 15)
             progress = True
         return progress
+
+
 class JointStep:
     """Solves two polynomial equations with the same two unknowns together. The base of an isosceles
     triangle from the side and the altitude needs the area formula and Heron's formula at once."""

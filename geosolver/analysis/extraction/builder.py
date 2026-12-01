@@ -1,11 +1,13 @@
 from geosolver.analysis.extraction.extractor import FactExtractor
 from geosolver.analysis.extraction.lexicon import Lexicon
 from geosolver.analysis.extraction.quantities import QuantityGroups
-from geosolver.analysis.extraction.rules.figure import MidlinesRule, NamedElementRule, PartitiveRule, TriangleRule
+from geosolver.analysis.extraction.rules.figure import (
+    AnglePlaceRule, MidlinesRule, NamedElementRule, PartitiveRule, TriangleRule,
+)
 from geosolver.analysis.extraction.rules.numbers import RatioRule
 from geosolver.analysis.extraction.rules.query import QueryRule
 from geosolver.analysis.extraction.rules.relations import (
-    AngleLinkRule, BisectsRule, DivideRule, DrawnToRule, MidpointRule,
+    AngleLinkRule, BisectsRule, DivideRule, DrawnToRule, MidpointRule, ParallelRule,
 )
 from geosolver.analysis.extraction.rules.values import ValueRule
 from geosolver.ontology.schema import ElementSchema
@@ -24,7 +26,7 @@ class FactExtractorBuilder:
         lexicon = Lexicon.load(self._units, self._schema)
         values = ValueRule(QuantityGroups(lexicon), self._reference_units)
         rules = (
-            MidlinesRule(), TriangleRule(), PartitiveRule(), DivideRule(), DrawnToRule(), BisectsRule(),
-            AngleLinkRule(), MidpointRule(), RatioRule(), values, QueryRule(), NamedElementRule(),
+            MidlinesRule(), TriangleRule(), AnglePlaceRule(), PartitiveRule(), DivideRule(), DrawnToRule(), BisectsRule(),
+            AngleLinkRule(), MidpointRule(), RatioRule(), values, ParallelRule(), QueryRule(), NamedElementRule(),
         )
         return FactExtractor(lexicon, self._schema, rules)

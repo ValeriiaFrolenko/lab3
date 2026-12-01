@@ -1,0 +1,31 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = У рівнобедреному трикутнику ENT1 основа 18 см, бічна сторона 15 см.
+1	У	у	ADP	Spsl	Case=Loc	3	case	_	_
+2	рівнобедреному	рівнобедрений	ADJ	Ao-mslf	Case=Loc|Gender=Masc|Number=Sing	3	amod	_	_
+3	трикутнику	трикутник	NOUN	Ncmsln	Animacy=Inan|Case=Loc|Gender=Masc|Number=Sing	7	obl	_	_
+4	ENT1	ENT1	X	X	Foreign=Yes	3	flat:title	_	_
+5	основа	основа	NOUN	Ncfsnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Sing	7	nsubj	_	_
+6	18	18	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	7	nummod:gov	_	_
+7	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	0	root	_	SpaceAfter=No
+8	,	,	PUNCT	U	_	12	punct	_	_
+9	бічна	бічний	ADJ	Ao-fsns	Case=Nom|Gender=Fem|Number=Sing	10	amod	_	_
+10	сторона	сторона	NOUN	Ncfsnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Sing	12	nsubj	_	_
+11	15	15	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	12	nummod:gov	_	_
+12	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	7	conj	_	SpaceAfter=No
+13	.	.	PUNCT	U	_	7	punct	_	_
+
+# sent_id = 2
+# text = Знайдіть середню лінію, паралельну основі.
+1	Знайдіть	знайти	VERB	Vmem-2p	Aspect=Perf|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin	0	root	_	_
+2	середню	середній	ADJ	Ao-fsas	Case=Acc|Gender=Fem|Number=Sing	3	amod	_	_
+3	лінію	лінія	NOUN	Ncfsan	Animacy=Inan|Case=Acc|Gender=Fem|Number=Sing	1	obj	_	SpaceAfter=No
+4	,	,	PUNCT	U	_	6	punct	_	_
+5	паралельну	паралельний	ADJ	Ao-fsas	Case=Acc|Gender=Fem|Number=Sing	6	amod	_	_
+6	основі	основа	NOUN	Ncfsdn	Animacy=Inan|Case=Dat|Gender=Fem|Number=Sing	3	appos	_	SpaceAfter=No
+7	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+

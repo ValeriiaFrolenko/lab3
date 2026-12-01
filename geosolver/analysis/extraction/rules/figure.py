@@ -61,6 +61,26 @@ class TriangleRule(ExtractionRule):
         draft.add_element(position, Element(mention.triangle, "triangle", name, triangle=mention.triangle))
 
 
+class AnglePlaceRule(ExtractionRule):
+    """"The angle at the base", "the angle at the vertex": the noun after the preposition names no element,
+    it tells which angle of the triangle is meant. Word order is used because UDPipe often attaches
+    the phrase to the verb instead of the angle. A named place ("at the vertex A") is a different
+    construction and is left unread."""
+
+    def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
+        places = draft.lexicon["angle_places"]
+        for angle in [item for item in mentions.values() if item.kind == "angle"]:
+            preposition, noun, following = (sentence.at(angle.token.index + offset) for offset in (1, 2, 3))
+            if noun is None or preposition.lemma != places["preposition"]:
+                continue
+            role = places["nouns"].get(noun.lemma)
+            if role is None or angle.role or (following and following.form in draft.entities):
+                continue
+            angle.role = role
+            mentions.pop(noun.index, None)
+            draft.consume(preposition, noun)
+
+
 class PartitiveRule(ExtractionRule):
     """"One of the sides", "the smaller of the segments": the head word stands for one element of the
     noun that depends on it."""

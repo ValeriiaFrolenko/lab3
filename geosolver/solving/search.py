@@ -22,8 +22,13 @@ class LayoutSearch:
             partial = [more for layout in partial for more in stage.extend(layout) if self._constraints.holds(more)]
         return self._representatives(partial)
     def _representatives(self, layouts: list) -> list:
+        """One layout of every group that differs only by names of vertices. The representative is taken
+        among the layouts that were built: a role such as "base" allows only some places, so the
+        smallest renaming of a layout is not necessarily one of them."""
         perms = self._perms()
-        return [item for item in layouts if item.key() == min(item.permuted(perm).key() for perm in perms)]
+        built = {item.key() for item in layouts}
+        return [item for item in layouts
+                if item.key() == min(key for key in (item.permuted(perm).key() for perm in perms) if key in built)]
     def _perms(self) -> tuple:
         others = [item for item in self._problem.elements if item.triangle != MAIN_TRIANGLE]
         if any(item.kind in ("side", "angle", "part") for item in others):

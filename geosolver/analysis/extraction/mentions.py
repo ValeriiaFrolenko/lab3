@@ -52,8 +52,21 @@ class MentionFinder:
         for child in sentence.children(mention.token):
             if self._modifier(mention, child):
                 mention.used.append(child)
+        if mention.kind is None and mention.measure is None:
+            self._following_modifier(sentence, mention)
         if not mention.counted and mention.token.number == "Plur":
             mention.count = None
+
+    def _following_modifier(self, sentence: Sentence, mention: Mention) -> None:
+        """"The circle, inscribed in ...": UDPipe may attach the participle to the noun before the circle.
+        A word that follows the noun, with at most a comma between them, still describes it."""
+        index = mention.token.index + 1
+        if sentence.at(index) is not None and sentence.at(index).form == ",":
+            index += 1
+        word = sentence.at(index)
+        if word is not None and word.lemma in (self._lexicon.get("kind_modifiers", mention.token.lemma) or {}):
+            if self._modifier(mention, word):
+                mention.used.append(word)
 
     def _modifier(self, mention: Mention, child: Token) -> bool:
         lemma, lexicon = child.lemma, self._lexicon

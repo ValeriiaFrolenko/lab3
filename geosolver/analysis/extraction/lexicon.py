@@ -43,5 +43,7 @@ class Lexicon:
         for selector in self._data["selectors"].values():
             schema.selector_mode(selector)
         schema.check_element(self._data["part_noun_kind"], None, None)
+        for role in self._data["angle_places"]["nouns"].values():
+            schema.check_element("angle", role, None)
         if not self._data["elements"]:
             raise TaxonomyError("The lexicon has no element words")

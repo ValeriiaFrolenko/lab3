@@ -92,10 +92,12 @@
     "side": {
       "leg": "right",
       "hypotenuse": "right",
-      "base": "isosceles",
+      "base": null,
       "lateral": "isosceles"
     },
     "angle": {
+      "at_base": "isosceles",
+      "at_vertex": "isosceles",
       "exterior": null,
       "interior": null,
       "acute": null
@@ -105,6 +107,9 @@
     "side": [
       "hypotenuse",
       "base"
+    ],
+    "angle": [
+      "at_vertex"
     ]
   },
   "naming_roles": [
@@ -115,6 +120,7 @@
     "smallest": "min",
     "larger": "max",
     "largest": "max",
+    "second": "distinct",
     "third": "remaining",
     "unknown": "remaining"
   },
@@ -136,6 +142,16 @@
         "altitude",
         "median",
         "bisector"
+      ],
+      "objects": [
+        "side"
+      ],
+      "min": 1,
+      "max": 1
+    },
+    "parallel_to": {
+      "subjects": [
+        "midline"
       ],
       "objects": [
         "side"
@@ -237,6 +253,13 @@
     "lateral": [
       "a",
       "b"
+    ],
+    "at_base": [
+      "A",
+      "B"
+    ],
+    "at_vertex": [
+      "C"
     ]
   },
   "variables": {
@@ -493,6 +516,11 @@
     {
       "concept": "right",
       "equation": "c**2 = a**2 + b**2",
+      "symmetry": "none"
+    },
+    {
+      "concept": "right",
+      "equation": "m_c = c/2",
       "symmetry": "none"
     }
   ],

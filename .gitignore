@@ -8,3 +8,5 @@ data/cache/
 /data/conllu/
 /data/conllu_preprocessed/
 .migration_backup/
+*.iml
+/data/reports/

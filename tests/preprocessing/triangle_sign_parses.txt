@@ -412,89 +412,85 @@ entities: {'ENT1': 'ABC'}
 
 ===== 8: Дано трикутник ABC.
 entities: {'ENT1': 'ABC'}
---- correct: Дано трикутник ENT1.
+--- correct: Трикутник ENT1.
 # generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
 # udpipe_model = ukrainian-iu-ud-2.17-251125
 # udpipe_model_licence = CC BY-NC-SA
 # newdoc
 # newpar
 # sent_id = 1
-# text = Дано трикутник ENT1.
-1	Дано	дати	VERB	Vmeo	Aspect=Perf|Mood=Ind|Person=0|VerbForm=Fin	0	root	_	_
-2	трикутник	трикутник	NOUN	Ncmsan	Animacy=Inan|Case=Acc|Gender=Masc|Number=Sing	1	obj	_	_
-3	ENT1	ENT1	X	X	Foreign=Yes	2	flat:title	_	SpaceAfter=No
-4	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+# text = Трикутник ENT1.
+1	Трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	0	root	_	_
+2	ENT1	ENT1	X	X	Foreign=Yes	1	flat:title	_	SpaceAfter=No
+3	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
 
 
---- nominative: Дано трикутник ENT1.
+--- nominative: Трикутник ENT1.
 # generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
 # udpipe_model = ukrainian-iu-ud-2.17-251125
 # udpipe_model_licence = CC BY-NC-SA
 # newdoc
 # newpar
 # sent_id = 1
-# text = Дано трикутник ENT1.
-1	Дано	дати	VERB	Vmeo	Aspect=Perf|Mood=Ind|Person=0|VerbForm=Fin	0	root	_	_
-2	трикутник	трикутник	NOUN	Ncmsan	Animacy=Inan|Case=Acc|Gender=Masc|Number=Sing	1	obj	_	_
-3	ENT1	ENT1	X	X	Foreign=Yes	2	flat:title	_	SpaceAfter=No
-4	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+# text = Трикутник ENT1.
+1	Трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	0	root	_	_
+2	ENT1	ENT1	X	X	Foreign=Yes	1	flat:title	_	SpaceAfter=No
+3	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
 
 
---- bare: Дано ENT1.
+--- bare: Трикутник ENT1.
 # generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
 # udpipe_model = ukrainian-iu-ud-2.17-251125
 # udpipe_model_licence = CC BY-NC-SA
 # newdoc
 # newpar
 # sent_id = 1
-# text = Дано ENT1.
-1	Дано	дати	VERB	Vmeo	Aspect=Perf|Mood=Ind|Person=0|VerbForm=Fin	0	root	_	_
-2	ENT1	ENT1	X	X	Foreign=Yes	1	obj	_	SpaceAfter=No
+# text = Трикутник ENT1.
+1	Трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	0	root	_	_
+2	ENT1	ENT1	X	X	Foreign=Yes	1	flat:title	_	SpaceAfter=No
 3	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
 
 
 ===== 9: Нехай трикутник ABC рівнобедрений.
 entities: {'ENT1': 'ABC'}
---- correct: Нехай трикутник ENT1 рівнобедрений.
+--- correct: Трикутник ENT1 рівнобедрений.
 # generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
 # udpipe_model = ukrainian-iu-ud-2.17-251125
 # udpipe_model_licence = CC BY-NC-SA
 # newdoc
 # newpar
 # sent_id = 1
-# text = Нехай трикутник ENT1 рівнобедрений.
-1	Нехай	нехай	PART	Q	_	4	discourse	_	_
-2	трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	4	nsubj	_	_
-3	ENT1	ENT1	X	X	Foreign=Yes	2	flat:title	_	_
-4	рівнобедрений	рівнобедрений	ADJ	Ao-msnf	Case=Nom|Gender=Masc|Number=Sing	0	root	_	SpaceAfter=No
-5	.	.	PUNCT	U	_	4	punct	_	SpaceAfter=No
+# text = Трикутник ENT1 рівнобедрений.
+1	Трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	3	nsubj	_	_
+2	ENT1	ENT1	X	X	Foreign=Yes	1	flat:title	_	_
+3	рівнобедрений	рівнобедрений	ADJ	Ao-msnf	Case=Nom|Gender=Masc|Number=Sing	0	root	_	SpaceAfter=No
+4	.	.	PUNCT	U	_	3	punct	_	SpaceAfter=No
 
 
---- nominative: Нехай трикутник ENT1 рівнобедрений.
+--- nominative: Трикутник ENT1 рівнобедрений.
 # generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
 # udpipe_model = ukrainian-iu-ud-2.17-251125
 # udpipe_model_licence = CC BY-NC-SA
 # newdoc
 # newpar
 # sent_id = 1
-# text = Нехай трикутник ENT1 рівнобедрений.
-1	Нехай	нехай	PART	Q	_	4	discourse	_	_
-2	трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	4	nsubj	_	_
-3	ENT1	ENT1	X	X	Foreign=Yes	2	flat:title	_	_
-4	рівнобедрений	рівнобедрений	ADJ	Ao-msnf	Case=Nom|Gender=Masc|Number=Sing	0	root	_	SpaceAfter=No
-5	.	.	PUNCT	U	_	4	punct	_	SpaceAfter=No
+# text = Трикутник ENT1 рівнобедрений.
+1	Трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	3	nsubj	_	_
+2	ENT1	ENT1	X	X	Foreign=Yes	1	flat:title	_	_
+3	рівнобедрений	рівнобедрений	ADJ	Ao-msnf	Case=Nom|Gender=Masc|Number=Sing	0	root	_	SpaceAfter=No
+4	.	.	PUNCT	U	_	3	punct	_	SpaceAfter=No
 
 
---- bare: Нехай ENT1 рівнобедрений.
+--- bare: Трикутник ENT1 рівнобедрений.
 # generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
 # udpipe_model = ukrainian-iu-ud-2.17-251125
 # udpipe_model_licence = CC BY-NC-SA
 # newdoc
 # newpar
 # sent_id = 1
-# text = Нехай ENT1 рівнобедрений.
-1	Нехай	нехай	PART	Q	_	3	discourse	_	_
-2	ENT1	ENT1	X	X	Foreign=Yes	3	nsubj	_	_
+# text = Трикутник ENT1 рівнобедрений.
+1	Трикутник	трикутник	NOUN	Ncmsnn	Animacy=Inan|Case=Nom|Gender=Masc|Number=Sing	3	nsubj	_	_
+2	ENT1	ENT1	X	X	Foreign=Yes	1	flat:title	_	_
 3	рівнобедрений	рівнобедрений	ADJ	Ao-msnf	Case=Nom|Gender=Masc|Number=Sing	0	root	_	SpaceAfter=No
 4	.	.	PUNCT	U	_	3	punct	_	SpaceAfter=No
 

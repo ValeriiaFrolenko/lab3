@@ -1,0 +1,40 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = ukrainian-iu-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# newdoc
+# newpar
+# sent_id = 1
+# text = У трикутнику з кутами 30 градусів, 60 градусів, 90 градусів сторона, що лежить проти кута 30 градусів, дорівнює 7 см.
+1	У	у	ADP	Spsl	Case=Loc	2	case	_	_
+2	трикутнику	трикутник	NOUN	Ncmsln	Animacy=Inan|Case=Loc|Gender=Masc|Number=Sing	22	obl	_	_
+3	з	з	ADP	Spsi	Case=Ins	4	case	_	_
+4	кутами	кут	NOUN	Ncmpin	Animacy=Inan|Case=Ins|Gender=Masc|Number=Plur	2	nmod	_	_
+5	30	30	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	6	nummod	_	_
+6	градусів	градус	NOUN	Ncmpgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur	4	nmod	_	SpaceAfter=No
+7	,	,	PUNCT	U	_	9	punct	_	_
+8	60	60	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	9	nummod:gov	_	_
+9	градусів	градус	NOUN	Ncmpgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur	6	conj	_	SpaceAfter=No
+10	,	,	PUNCT	U	_	12	punct	_	_
+11	90	90	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	12	nummod:gov	_	_
+12	градусів	градус	NOUN	Ncmpgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur	6	conj	_	_
+13	сторона	сторона	NOUN	Ncfsnn	Animacy=Inan|Case=Nom|Gender=Fem|Number=Sing	22	nsubj	_	SpaceAfter=No
+14	,	,	PUNCT	U	_	16	punct	_	_
+15	що	що	SCONJ	Css	_	16	mark	_	_
+16	лежить	лежати	VERB	Vmpip3s	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	13	acl:relcl	_	_
+17	проти	проти	ADP	Spsg	Case=Gen	18	case	_	_
+18	кута	кут	NOUN	Ncmsgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Sing	16	obl	_	_
+19	30	30	NUM	Mlc-n	Case=Nom|NumType=Card|Uninflect=Yes	20	nummod:gov	_	_
+20	градусів	градус	NOUN	Ncmpgn	Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur	16	obj	_	SpaceAfter=No
+21	,	,	PUNCT	U	_	16	punct	_	_
+22	дорівнює	дорівнювати	VERB	Vmpip3s	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+23	7	7	NUM	Mlc-a	Case=Acc|NumType=Card|Uninflect=Yes	24	nummod:gov	_	_
+24	см	см	NOUN	Y	Abbr=Yes|Animacy=Inan|Case=Gen|Gender=Masc|Number=Plur|Uninflect=Yes	22	obj	_	SpaceAfter=No
+25	.	.	PUNCT	U	_	22	punct	_	_
+
+# sent_id = 2
+# text = Знайдіть найбільшу сторону.
+1	Знайдіть	знайти	VERB	Vmem-2p	Aspect=Perf|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin	0	root	_	_
+2	найбільшу	найбільший	ADJ	Afsfsas	Case=Acc|Degree=Sup|Gender=Fem|Number=Sing	3	amod	_	_
+3	сторону	сторона	NOUN	Ncfsan	Animacy=Inan|Case=Acc|Gender=Fem|Number=Sing	1	obj	_	SpaceAfter=No
+4	.	.	PUNCT	U	_	1	punct	_	SpaceAfter=No
+

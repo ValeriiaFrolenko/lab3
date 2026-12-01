@@ -9,7 +9,7 @@ from geosolver.application.factory import ApplicationFactory
 from tests.fakes import FakeConlluSource
 
 CASES = json.loads((Path(__file__).parent / "preprocessing_cases.json").read_text(encoding="utf-8"))
-BANK_FILE = Path(__file__).resolve().parents[2] / "bank" / "bank.xlsx"
+BANK_FILE = Path(__file__).resolve().parents[2] / "bank" / "tasks.xlsx"
 FORBIDDEN_SYMBOLS = re.compile(r"[△Δ∆▲°º˚]")
 
 

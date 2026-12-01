@@ -1,14 +1,15 @@
 from pathlib import Path
 
+import openpyxl
 import pytest
 
-from geosolver.bank.control import ControlEvaluator, ControlReader, ControlTask
-from geosolver.bank.reader import BankReader
-from geosolver.errors import BindingError, ExtractionError, UDPipeError
+from geosolver.bank.control import ControlEvaluator
+from geosolver.bank.reader import BankReader, BankTask
+from geosolver.errors import BankError, BindingError, ExtractionError, UDPipeError
 from geosolver.model.answer import Answer
 
 ROOT = Path(__file__).resolve().parents[2]
-TASKS = ControlReader(ROOT / "control" / "control.xlsx").read()
+TASKS = BankReader(ROOT / "bank" / "tasks.xlsx").read()
 
 
 class FakePipeline:
@@ -23,12 +24,12 @@ class FakePipeline:
         return type("State", (), {"answer": self._outcome})()
 
 
-def verdict(outcome, task: ControlTask) -> str:
+def verdict(outcome, task: BankTask) -> str:
     return ControlEvaluator(FakePipeline(outcome), progress=lambda message: None).run([task])[0].verdict
 
 
-SOLVABLE = ControlTask(1, "text", 12.0, "см")
-UNSOLVABLE = ControlTask(2, "text", None, "см")
+SOLVABLE = BankTask(1, "text", 12.0, "cm", "dev")
+UNSOLVABLE = BankTask(2, "text", None, None, "dev")
 
 
 def answer(value: float, unit: str = "cm") -> Answer:
@@ -40,11 +41,11 @@ def test_the_expected_number_and_unit_is_correct():
 
 
 def test_a_number_inside_the_tolerance_is_correct():
-    assert verdict(answer(12.0 + 1e-9), SOLVABLE) == "correct"
+    assert verdict(answer(12.009), SOLVABLE) == "correct"
 
 
 def test_another_number_is_wrong():
-    assert verdict(answer(12.5), SOLVABLE) == "wrong"
+    assert verdict(answer(12.02), SOLVABLE) == "wrong"
 
 
 def test_another_unit_is_wrong():
@@ -79,15 +80,29 @@ def test_counts_cover_every_verdict():
     assert counts == {"correct": 1, "refused": 0, "wrong": 1, "crashed": 0}
 
 
-def test_the_control_set_has_numbered_tasks_with_units():
+def test_the_bank_is_numbered_in_order():
     assert [task.number for task in TASKS] == list(range(1, len(TASKS) + 1))
-    assert all(task.unit in ControlEvaluator.UNITS for task in TASKS)
 
 
-def test_the_control_set_has_tasks_that_must_be_refused():
-    assert sum(1 for task in TASKS if task.expected is None) == 2
+def test_every_set_of_the_bank_is_present():
+    assert {task.task_set for task in TASKS} == {"bank", "dev", "holdout"}
 
 
-def test_no_control_task_repeats_a_task_of_the_bank():
-    bank = {task.text for task in BankReader(ROOT / "bank" / "bank.xlsx").read()}
-    assert not bank & {task.text for task in TASKS}
+def test_no_task_is_repeated():
+    texts = [" ".join(task.text.lower().split()) for task in TASKS]
+    assert len(texts) == len(set(texts))
+
+
+def test_the_demo_bank_is_a_part_of_the_bank():
+    by_number = {task.number: task for task in TASKS}
+    demo = BankReader(ROOT / "bank" / "demo.xlsx").read()
+    assert len(demo) >= 10
+    assert all(by_number[task.number] == task for task in demo)
+
+
+def test_a_file_without_the_columns_of_the_bank_is_rejected(tmp_path):
+    book = openpyxl.Workbook()
+    book.active.append(["other"])
+    book.save(tmp_path / "bad.xlsx")
+    with pytest.raises(BankError, match="no columns"):
+        BankReader(tmp_path / "bad.xlsx").read()

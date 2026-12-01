@@ -22,7 +22,7 @@ from tests.binding.problem_builder import ProblemBuilder
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = json.loads((ROOT / "tests/binding/problem_cases.json").read_text(encoding="utf-8"))
-TASKS = {task.number: task.text for task in BankReader(ROOT / "bank/bank.xlsx").read()}
+TASKS = {task.number: task.text for task in BankReader(ROOT / "bank/tasks.xlsx").read("bank")}
 
 
 class SnapshotOnly(ConlluSource):

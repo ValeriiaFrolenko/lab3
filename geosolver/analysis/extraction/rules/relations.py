@@ -68,6 +68,40 @@ class BisectsRule(ExtractionRule):
             draft.facts.append(Relation("bisects", draft.one(bisector), tuple(objects)))
 
 
+class ParallelRule(ExtractionRule):
+    """"The midline parallel to the side", "the side to which it is parallel". Runs after the values, so
+    that a midline mentioned in an earlier sentence already exists."""
+
+    def apply(self, sentence: Sentence, mentions: dict, draft: ProblemDraft) -> None:
+        for word in [item for item in sentence.tokens if item.lemma in draft.lexicon["parallel_words"]]:
+            head = mentions.get(word.head)
+            if head is None:
+                continue
+            if head.kind == "midline":
+                self._direct(sentence, word, head, mentions, draft)
+            elif head.kind == "side":
+                self._relative(sentence, word, head, draft)
+
+    def _direct(self, sentence: Sentence, word: Token, line: Mention, mentions: dict, draft: ProblemDraft) -> None:
+        targets = [item for item in sentence.children(word) if item.relation in ("obj", "obl", "iobj")]
+        if len(targets) != 1:
+            return
+        objects = draft.target(sentence, targets[0], mentions, "side")
+        draft.facts.append(Relation("parallel_to", draft.one(line), tuple(objects)))
+        draft.consume(word, sentence.preposition(targets[0]))
+
+    @staticmethod
+    def _relative(sentence: Sentence, word: Token, side: Mention, draft: ProblemDraft) -> None:
+        children = sentence.children(word)
+        relative = [item for item in children if item.lemma == draft.lexicon["relative_pronoun"]]
+        pronoun = [item for item in children if item.lemma in draft.lexicon["anaphoric_pronouns"]]
+        lines = [item for item in draft.elements() if item.kind == "midline"]
+        if len(relative) != 1 or len(pronoun) != 1 or len(lines) != 1:
+            return
+        draft.facts.append(Relation("parallel_to", lines[0].id, (draft.one(side),)))
+        draft.consume(word, relative[0], pronoun[0])
+
+
 class AngleLinkRule(ExtractionRule):
     """"The angle between them", "the angle adjacent to the leg"."""
 

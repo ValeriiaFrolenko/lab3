@@ -248,9 +248,9 @@
     }
   },
   {
-    "rule": "a request in the form of a question becomes an imperative",
+    "rule": "a question stays a question, so that the markup is made for a grammatical sentence",
     "input": "Чому дорівнює периметр трикутника ABC?",
-    "expected_text": "Знайдіть периметр трикутника ENT1?",
+    "expected_text": "Чому дорівнює периметр трикутника ENT1?",
     "expected_entities": {
       "ENT1": "ABC"
     }
