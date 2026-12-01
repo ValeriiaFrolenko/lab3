@@ -5,29 +5,111 @@
     "equilateral": "isosceles",
     "right": "triangle"
   },
-  "incompatible": [["right", "equilateral"]],
+  "incompatible": [
+    [
+      "right",
+      "equilateral"
+    ]
+  ],
   "triangle_sides": 3,
   "kinds": {
-    "triangle": {"family": "figure", "measures": ["perimeter", "area"]},
-    "side": {"family": "segment", "measures": ["length"]},
-    "altitude": {"family": "segment", "measures": ["length"]},
-    "median": {"family": "segment", "measures": ["length"]},
-    "bisector": {"family": "segment", "measures": ["length"]},
-    "midline": {"family": "segment", "measures": ["length"]},
-    "part": {"family": "segment", "measures": ["length"]},
-    "segment": {"family": "segment", "measures": ["length"]},
-    "angle": {"family": "angle", "measures": ["degrees"]},
-    "point": {"family": "point", "measures": []},
-    "incircle": {"family": "circle", "measures": ["radius", "diameter"]},
-    "circumcircle": {"family": "circle", "measures": ["radius", "diameter"]}
+    "triangle": {
+      "family": "figure",
+      "measures": [
+        "perimeter",
+        "area"
+      ]
+    },
+    "side": {
+      "family": "segment",
+      "measures": [
+        "length"
+      ]
+    },
+    "altitude": {
+      "family": "segment",
+      "measures": [
+        "length"
+      ]
+    },
+    "median": {
+      "family": "segment",
+      "measures": [
+        "length"
+      ]
+    },
+    "bisector": {
+      "family": "segment",
+      "measures": [
+        "length"
+      ]
+    },
+    "midline": {
+      "family": "segment",
+      "measures": [
+        "length"
+      ]
+    },
+    "part": {
+      "family": "segment",
+      "measures": [
+        "length"
+      ]
+    },
+    "segment": {
+      "family": "segment",
+      "measures": [
+        "length"
+      ]
+    },
+    "angle": {
+      "family": "angle",
+      "measures": [
+        "degrees"
+      ]
+    },
+    "point": {
+      "family": "point",
+      "measures": []
+    },
+    "incircle": {
+      "family": "circle",
+      "measures": [
+        "radius",
+        "diameter"
+      ]
+    },
+    "circumcircle": {
+      "family": "circle",
+      "measures": [
+        "radius",
+        "diameter"
+      ]
+    }
   },
   "generic_kind": "segment",
   "roles": {
-    "side": {"leg": "right", "hypotenuse": "right", "base": "isosceles", "lateral": "isosceles"},
-    "angle": {"exterior": null, "interior": null, "acute": null}
+    "side": {
+      "leg": "right",
+      "hypotenuse": "right",
+      "base": "isosceles",
+      "lateral": "isosceles"
+    },
+    "angle": {
+      "exterior": null,
+      "interior": null,
+      "acute": null
+    }
   },
-  "unique_roles": {"side": ["hypotenuse", "base"]},
-  "naming_roles": ["exterior"],
+  "unique_roles": {
+    "side": [
+      "hypotenuse",
+      "base"
+    ]
+  },
+  "naming_roles": [
+    "exterior"
+  ],
   "selectors": {
     "smaller": "min",
     "smallest": "min",
@@ -37,21 +119,400 @@
     "unknown": "remaining"
   },
   "relations": {
-    "drawn_to": {"subjects": ["altitude", "median", "bisector"], "objects": ["side"], "min": 1, "max": 1},
-    "divides": {"subjects": ["altitude", "median", "bisector"], "objects": ["side"], "min": 1, "max": 1},
-    "bisects": {"subjects": ["bisector"], "objects": ["angle"], "min": 1, "max": 1},
-    "adjacent_to": {"subjects": ["angle"], "objects": ["side"], "min": 1, "max": 1},
-    "between": {"subjects": ["angle"], "objects": ["side"], "min": 2, "max": 2},
-    "midpoint_of": {"subjects": ["point"], "objects": ["side"], "min": 1, "max": 1},
-    "part_of": {"subjects": ["part"], "objects": ["side"], "min": 1, "max": 1},
-    "min_of": {"subjects": ["*"], "objects": ["*"], "min": 2, "max": 3},
-    "max_of": {"subjects": ["*"], "objects": ["*"], "min": 2, "max": 3}
+    "drawn_to": {
+      "subjects": [
+        "altitude",
+        "median",
+        "bisector"
+      ],
+      "objects": [
+        "side"
+      ],
+      "min": 1,
+      "max": 1
+    },
+    "divides": {
+      "subjects": [
+        "altitude",
+        "median",
+        "bisector"
+      ],
+      "objects": [
+        "side"
+      ],
+      "min": 1,
+      "max": 1
+    },
+    "bisects": {
+      "subjects": [
+        "bisector"
+      ],
+      "objects": [
+        "angle"
+      ],
+      "min": 1,
+      "max": 1
+    },
+    "adjacent_to": {
+      "subjects": [
+        "angle"
+      ],
+      "objects": [
+        "side"
+      ],
+      "min": 1,
+      "max": 1
+    },
+    "between": {
+      "subjects": [
+        "angle"
+      ],
+      "objects": [
+        "side"
+      ],
+      "min": 2,
+      "max": 2
+    },
+    "midpoint_of": {
+      "subjects": [
+        "point"
+      ],
+      "objects": [
+        "side"
+      ],
+      "min": 1,
+      "max": 1
+    },
+    "part_of": {
+      "subjects": [
+        "part"
+      ],
+      "objects": [
+        "side"
+      ],
+      "min": 1,
+      "max": 1
+    },
+    "min_of": {
+      "subjects": [
+        "*"
+      ],
+      "objects": [
+        "*"
+      ],
+      "min": 2,
+      "max": 3
+    },
+    "max_of": {
+      "subjects": [
+        "*"
+      ],
+      "objects": [
+        "*"
+      ],
+      "min": 2,
+      "max": 3
+    }
   },
-  "constructions": {"midlines": "triangle"},
+  "constructions": {
+    "midlines": "triangle"
+  },
   "reference_measures": {
     "angle": "degrees",
     "segment": "length",
     "perimeter": "perimeter",
     "area": "area"
+  },
+  "role_slots": {
+    "leg": [
+      "a",
+      "b"
+    ],
+    "hypotenuse": [
+      "c"
+    ],
+    "base": [
+      "c"
+    ],
+    "lateral": [
+      "a",
+      "b"
+    ]
+  },
+  "variables": {
+    "triangle": {
+      "perimeter": "p",
+      "area": "S"
+    },
+    "side": {
+      "length": "{slot}"
+    },
+    "angle": {
+      "degrees": "{slot}"
+    },
+    "altitude": {
+      "length": "h_{slot}"
+    },
+    "median": {
+      "length": "m_{slot}"
+    },
+    "bisector": {
+      "length": "l_{slot}"
+    },
+    "midline": {
+      "length": "n_{slot}"
+    },
+    "segment": {
+      "length": "n_{slot}"
+    },
+    "part": {
+      "length": "q_{slot}"
+    },
+    "incircle": {
+      "radius": "r",
+      "diameter": "dr"
+    },
+    "circumcircle": {
+      "radius": "R",
+      "diameter": "dR"
+    }
+  },
+  "angle_variants": {
+    "exterior": "ext_{slot}",
+    "half": "half_{slot}"
+  },
+  "units": {
+    "mm": [
+      "length",
+      0.001
+    ],
+    "cm": [
+      "length",
+      0.01
+    ],
+    "dm": [
+      "length",
+      0.1
+    ],
+    "m": [
+      "length",
+      1
+    ],
+    "km": [
+      "length",
+      1000
+    ],
+    "mm2": [
+      "area",
+      1e-06
+    ],
+    "cm2": [
+      "area",
+      0.0001
+    ],
+    "dm2": [
+      "area",
+      0.01
+    ],
+    "m2": [
+      "area",
+      1
+    ],
+    "deg": [
+      "angle",
+      1
+    ]
+  },
+  "formulas": [
+    {
+      "concept": "triangle",
+      "equation": "A + B + C = 180",
+      "symmetry": "none"
+    },
+    {
+      "concept": "triangle",
+      "equation": "p = a + b + c",
+      "symmetry": "none"
+    },
+    {
+      "concept": "triangle",
+      "equation": "a*sin(B*pi/180) = b*sin(A*pi/180)",
+      "symmetry": "cyclic",
+      "solve_for": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "concept": "triangle",
+      "equation": "a = 2*R*sin(A*pi/180)",
+      "symmetry": "cyclic",
+      "solve_for": [
+        "a",
+        "R"
+      ]
+    },
+    {
+      "concept": "triangle",
+      "equation": "c**2 = a**2 + b**2 - 2*a*b*cos(C*pi/180)",
+      "symmetry": "cyclic",
+      "solve_for": [
+        "c"
+      ]
+    },
+    {
+      "concept": "triangle",
+      "equation": "C = 180*acos((a**2 + b**2 - c**2)/(2*a*b))/pi",
+      "symmetry": "cyclic",
+      "solve_for": [
+        "C"
+      ]
+    },
+    {
+      "concept": "triangle",
+      "equation": "S = a*b*sin(C*pi/180)/2",
+      "symmetry": "cyclic",
+      "solve_for": [
+        "S",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "concept": "triangle",
+      "equation": "S**2 = (a + b + c)*(b + c - a)*(a + c - b)*(a + b - c)/16",
+      "symmetry": "none",
+      "solve_for": [
+        "S"
+      ]
+    },
+    {
+      "concept": "triangle",
+      "equation": "S = a*h_a/2",
+      "symmetry": "cyclic"
+    },
+    {
+      "concept": "triangle",
+      "equation": "h_c = a*sin(B*pi/180)",
+      "symmetry": "cyclic",
+      "solve_for": [
+        "h_c"
+      ]
+    },
+    {
+      "concept": "triangle",
+      "equation": "h_c = b*sin(A*pi/180)",
+      "symmetry": "cyclic",
+      "solve_for": [
+        "h_c"
+      ]
+    },
+    {
+      "concept": "triangle",
+      "equation": "S = r*(a + b + c)/2",
+      "symmetry": "none"
+    },
+    {
+      "concept": "triangle",
+      "equation": "4*S*R = a*b*c",
+      "symmetry": "none"
+    },
+    {
+      "concept": "triangle",
+      "equation": "dr = 2*r",
+      "symmetry": "none"
+    },
+    {
+      "concept": "triangle",
+      "equation": "dR = 2*R",
+      "symmetry": "none"
+    },
+    {
+      "concept": "triangle",
+      "equation": "4*m_c**2 = 2*a**2 + 2*b**2 - c**2",
+      "symmetry": "cyclic"
+    },
+    {
+      "concept": "triangle",
+      "equation": "l_c*(a + b) = 2*a*b*cos(C*pi/360)",
+      "symmetry": "cyclic",
+      "solve_for": [
+        "l_c"
+      ]
+    },
+    {
+      "concept": "triangle",
+      "equation": "half_C = C/2",
+      "symmetry": "cyclic"
+    },
+    {
+      "concept": "triangle",
+      "equation": "ext_A = 180 - A",
+      "symmetry": "cyclic"
+    },
+    {
+      "concept": "triangle",
+      "equation": "n_c = c/2",
+      "symmetry": "cyclic"
+    },
+    {
+      "concept": "triangle",
+      "equation": "q_cA*a = q_cB*b",
+      "symmetry": "cyclic"
+    },
+    {
+      "concept": "triangle",
+      "equation": "q_cA + q_cB = c",
+      "symmetry": "cyclic"
+    },
+    {
+      "concept": "isosceles",
+      "equation": "a = b",
+      "symmetry": "none"
+    },
+    {
+      "concept": "isosceles",
+      "equation": "A = B",
+      "symmetry": "none"
+    },
+    {
+      "concept": "equilateral",
+      "equation": "b = c",
+      "symmetry": "none"
+    },
+    {
+      "concept": "equilateral",
+      "equation": "B = C",
+      "symmetry": "none"
+    },
+    {
+      "concept": "right",
+      "equation": "C = 90",
+      "symmetry": "none"
+    },
+    {
+      "concept": "right",
+      "equation": "c**2 = a**2 + b**2",
+      "symmetry": "none"
+    }
+  ],
+  "implications": [
+    {
+      "if": "a = b",
+      "then": "A = B",
+      "symmetry": "cyclic"
+    },
+    {
+      "if": "A = B",
+      "then": "a = b",
+      "symmetry": "cyclic"
+    }
+  ],
+  "construction_equations": {
+    "midlines": [
+      "a = source_n_a",
+      "b = source_n_b",
+      "c = source_n_c"
+    ]
   }
 }
