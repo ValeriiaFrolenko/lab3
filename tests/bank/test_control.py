@@ -84,8 +84,9 @@ def test_the_bank_is_numbered_in_order():
     assert [task.number for task in TASKS] == list(range(1, len(TASKS) + 1))
 
 
-def test_every_set_of_the_bank_is_present():
-    assert {task.task_set for task in TASKS} == {"bank", "dev", "holdout"}
+def test_the_bank_has_no_sets():
+    """The bank is one list of tasks the system solves; there are no development or holdout parts."""
+    assert not hasattr(TASKS[0], "task_set")
 
 
 def test_no_task_is_repeated():

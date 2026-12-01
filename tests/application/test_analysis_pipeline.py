@@ -37,7 +37,7 @@ def test_udpipe_receives_the_text_with_records_masked():
 @pytest.mark.skipif(not BANK_FILE.exists(), reason="bank file is not present")
 def test_bank_records_are_found_by_the_whole_pipeline():
     pipeline = ApplicationFactory(conllu_source=FakeConlluSource()).create_pipeline("analysis")
-    for task in BankReader(BANK_FILE).read("bank"):
+    for task in BankReader(BANK_FILE).read():
         state = pipeline.run(task.text)
         assert len(state.equations) == EXPECTED_RECORDS_IN_BANK.get(task.number, 0), f"task {task.number}"
         assert not any(symbol in state.text for symbol in "=+\u2220"), f"task {task.number}: {state.text}"
@@ -46,7 +46,7 @@ def test_bank_records_are_found_by_the_whole_pipeline():
 @pytest.mark.skipif(not BANK_FILE.exists(), reason="bank file is not present")
 def test_bank_runner_saves_one_file_per_task_and_a_summary(tmp_path):
     pipeline = ApplicationFactory(conllu_source=FakeConlluSource()).create_pipeline("analysis")
-    tasks = BankReader(BANK_FILE).read("bank")
+    tasks = BankReader(BANK_FILE).read()
     summary = BankRunner(pipeline, tmp_path, progress=lambda message: None).run(tasks)
     assert len(list(tmp_path.glob("*.conllu"))) == len(tasks)
     assert summary.read_text(encoding="utf-8").startswith("Model: fake")

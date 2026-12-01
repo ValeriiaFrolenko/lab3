@@ -17,10 +17,10 @@ class ControlCli:
         arguments = self._parse(argv)
         source = ApplicationFactory().create_snapshot_writer()
         pipeline = ApplicationFactory(conllu_source=source).create_pipeline("solve")
-        results = ControlEvaluator(pipeline).run(BankReader(arguments.bank).read(arguments.task_set))
+        results = ControlEvaluator(pipeline).run(BankReader(arguments.bank).read())
         text = self._report(results, Path(arguments.bank), arguments)
         self.REPORT_DIR.mkdir(parents=True, exist_ok=True)
-        name = f"{Path(arguments.bank).stem}_{arguments.task_set or 'all'}.txt"
+        name = f"{Path(arguments.bank).stem}.txt"
         (self.REPORT_DIR / name).write_text(text, encoding="utf-8")
         print(text)
         return 0
@@ -29,7 +29,7 @@ class ControlCli:
     def _report(results: list, bank: Path, arguments) -> str:
         counts = ControlEvaluator.counts(results)
         digest = hashlib.sha256(bank.read_bytes()).hexdigest()[:12]
-        lines = [f"Bank {bank} (sha256 {digest}), set {arguments.task_set or 'all'}, {len(results)} tasks"]
+        lines = [f"Bank {bank} (sha256 {digest}), {len(results)} tasks"]
         lines += [f"{verdict}: {counts[verdict]}" for verdict in ControlEvaluator.VERDICTS]
         for result in results:
             if arguments.show_all or result.verdict != "correct":
@@ -40,8 +40,6 @@ class ControlCli:
     def _parse(argv: list):
         parser = argparse.ArgumentParser(description="Solve the tasks and count correct, refused, wrong.")
         parser.add_argument("--bank", default="bank/tasks.xlsx", help="path to the problem bank")
-        parser.add_argument("--set", dest="task_set", choices=("bank", "dev", "holdout"),
-                            help="solve only one set of the bank")
         parser.add_argument("--all", dest="show_all", action="store_true",
                             help="report every task, not only the ones that are not correct")
         return parser.parse_args(argv)

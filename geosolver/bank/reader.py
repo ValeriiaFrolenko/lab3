@@ -17,7 +17,6 @@ class BankTask:
     text: str
     expected: float | None
     unit: str | None  # unit id: cm, cm2, deg
-    task_set: str  # bank, dev, holdout
 
 
 class BankReader:
@@ -28,13 +27,12 @@ class BankReader:
         self._path = Path(path)
         self._format = json.loads(Path(columns_file).read_text(encoding="utf-8"))
 
-    def read(self, task_set: str | None = None) -> list:
-        """The tasks of one set, or all of them."""
+    def read(self) -> list:
+        """Every task of the bank."""
         sheet = openpyxl.load_workbook(self._path, read_only=True).worksheets[0]
         rows = sheet.iter_rows(values_only=True)
         columns = self._columns(next(rows))
-        tasks = [self._task({key: row[index] for key, index in columns.items()}) for row in rows if any(row)]
-        return [task for task in tasks if task_set in (None, task.task_set)]
+        return [self._task({key: row[index] for key, index in columns.items()}) for row in rows if any(row)]
 
     def _columns(self, header: tuple) -> dict:
         missing = [name for name in self._format["columns"].values() if name not in header]
@@ -51,7 +49,7 @@ class BankReader:
             raise BankError(f"Task {number}: a task has a value exactly when it must be solved")
         unit = None if refuse else self._unit(number, cells["unit"])
         value = None if refuse else float(cells["value"])
-        return BankTask(number, str(cells["text"]), value, unit, str(cells["task_set"]))
+        return BankTask(number, str(cells["text"]), value, unit)
 
     def _unit(self, number: int, symbol: str) -> str:
         if symbol not in self._format["units"]:

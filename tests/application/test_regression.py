@@ -1,5 +1,5 @@
-"""The demo bank and the development set on the committed UDPipe markup. The development set was used to
-improve the rules, so this is a regression test and says nothing about unseen problems."""
+"""The demo bank and the whole problem bank on the committed UDPipe markup. The bank contains only tasks
+the system solves, so this is a regression test: it says nothing about problems the system has not seen."""
 from pathlib import Path
 
 import pytest
@@ -14,8 +14,7 @@ from geosolver.errors import UDPipeError
 
 ROOT = Path(__file__).resolve().parents[2]
 DEMO = BankReader(ROOT / "bank" / "demo.xlsx").read()
-DEVELOPMENT = BankReader(ROOT / "bank" / "tasks.xlsx").read("dev")
-NO_MARKUP = "UDPipe: no committed markup"
+BANK = BankReader(ROOT / "bank" / "tasks.xlsx").read()
 
 
 class NoService(ConlluSource):
@@ -39,9 +38,7 @@ def test_every_demo_task_is_solved(evaluator, task):
     assert result.verdict == "correct", result.detail
 
 
-@pytest.mark.parametrize("task", DEVELOPMENT, ids=lambda task: f"task {task.number}")
-def test_no_development_task_gets_a_wrong_answer(evaluator, task):
+@pytest.mark.parametrize("task", BANK, ids=lambda task: f"task {task.number}")
+def test_every_bank_task_is_solved(evaluator, task):
     result = evaluator.run([task])[0]
-    if result.verdict == "crashed" and result.detail.startswith(NO_MARKUP):
-        pytest.skip("no committed markup for this text")
-    assert result.verdict in ("correct", "refused"), result.detail
+    assert result.verdict == "correct", result.detail

@@ -14,7 +14,7 @@ class SolverCases:
     @staticmethod
     def bank_answers() -> dict:
         """Task number -> (number, unit id) for the bank set."""
-        tasks = BankReader(ROOT / "bank" / "tasks.xlsx").read("bank")
+        tasks = BankReader(ROOT / "bank" / "tasks.xlsx").read()
         return {task.number: (task.expected, task.unit) for task in tasks}
 
     @staticmethod
