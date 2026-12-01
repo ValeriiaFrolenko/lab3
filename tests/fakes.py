@@ -1,8 +1,14 @@
+"""Підроблені джерела розмітки для тестів.
+
+Тести не повинні ходити в мережу. `FakeConlluSource` віддає замість розмітки сам текст і рахує
+звертання — цього достатньо, щоб перевірити, що конвеєр справді питає джерело.
+"""
+
 from geosolver.analysis.udpipe.source import ConlluSource
 
 
 class FakeConlluSource(ConlluSource):
-    """Stands in for UDPipe in tests: echoes the text, counts the calls."""
+    """Замінює UDPipe в тестах: повторює текст, рахує звертання."""
 
     def __init__(self):
         self.calls = 0

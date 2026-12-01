@@ -1,6 +1,13 @@
-"""The whole way from the raw text to a bound problem, on the committed UDPipe markup of the bank.
-The expected problems are the hand-written facts of problem_cases.json after binding. The bank was used
-to write the extraction rules, so this is a regression test and says nothing about unseen problems."""
+"""Увесь шлях від сирого тексту до зв'язаної задачі, на закоміченій розмітці UDPipe.
+
+Очікувані задачі — це факти, написані вручну в `problem_cases.json`, після зв'язування. Банк
+використовувався під час написання правил, тому це регресивний тест: він показує, що нічого не
+зламалося, і нічого не каже про задачі, яких система не бачила.
+
+Ідентифікатори елементів залежать від порядку згадування, тому задачі порівнюються з точністю до
+взаємно однозначного перейменування: важливо, що будова та сама, а не що номери збіглися.
+"""
+
 import itertools
 import json
 from dataclasses import fields, is_dataclass
@@ -14,19 +21,16 @@ from geosolver.analysis.udpipe.source import ConlluSource
 from geosolver.application.factory import ApplicationFactory
 from geosolver.bank.reader import BankReader
 from geosolver.binding.binder import Binder
-from geosolver.errors import ExtractionError
-from geosolver.model.elements import Magnitude
-from geosolver.model.statements import Construction, EquationFact, GroupRatio, Relation, TriangleClass, ValueFact
 from geosolver.ontology.ontology import Ontology
 from tests.binding.problem_builder import ProblemBuilder
 
 ROOT = Path(__file__).resolve().parents[2]
-CASES = json.loads((ROOT / "tests/binding/problem_cases.json").read_text(encoding="utf-8"))
-TASKS = {task.number: task.text for task in BankReader(ROOT / "bank/tasks.xlsx").read()}
+CASES = json.loads((ROOT / "tests" / "binding" / "problem_cases.json").read_text(encoding="utf-8"))
+TASKS = {task.number: task.text for task in BankReader(ROOT / "bank" / "tasks.xlsx").read()}
 
 
 class SnapshotOnly(ConlluSource):
-    """Fails instead of calling the service when the snapshot has no markup for a text."""
+    """Відмовляє замість звертання до сервісу, коли в снапшоті немає розмітки для тексту."""
 
     identity = UDPipeSettings.load().model
 
@@ -42,23 +46,25 @@ def pipeline():
 
 
 class Canonical:
-    """Writes a bound problem independently of the ids of its elements."""
+    """Записує зв'язану задачу незалежно від ідентифікаторів її елементів."""
 
     def __init__(self, problem, names: dict):
         self.problem, self.names = problem, names
 
     def form(self) -> tuple:
+        """Канонічний вигляд: елементи, факти й запит, відсортовані за змістом."""
         elements = sorted((self.names[e.id], e.kind, e.name or "", e.role or "") for e in self.problem.elements)
         facts = sorted(self.text(fact) for fact in self.problem.facts)
         return elements, facts, self.text(self.problem.query)
 
     def text(self, node) -> str:
+        """Текстовий запис вузла, у якому ідентифікатори замінені назвами."""
         if isinstance(node, str):
             return self.names.get(node, node)
         if isinstance(node, tuple):
             return "(" + ",".join(self.text(item) for item in node) + ")"
         if isinstance(node, (int, float)):
-            return repr(float(node))  # the hand-written cases have integers, the extraction has floats
+            return repr(float(node))  # у ручних задачах цілі, у видобуванні — дробові
         if is_dataclass(node):
             values = [self.text(getattr(node, item.name)) for item in fields(node)]
             return type(node).__name__ + "[" + ";".join(values) + "]"
@@ -66,7 +72,7 @@ class Canonical:
 
 
 def same_problem(actual, expected) -> bool:
-    """True when some one-to-one renaming of the ids makes the two problems equal."""
+    """Чи існує взаємно однозначне перейменування ідентифікаторів, за якого задачі збігаються."""
     if len(actual.elements) != len(expected.elements):
         return False
     group = lambda e: (e.kind, e.name or "", e.role or "")

@@ -2,11 +2,15 @@
 
 `BankRunner` проганяє кожну задачу й зберігає те, що дав останній крок. Використовується для
 наповнення снапшоту розміткою: після одного такого прогону банк можна розв'язувати офлайн.
+
+Задача, яку система відхиляє на етапах аналізу, не зупиняє прогін: відмова — це результат, і
+вона записується в підсумок. Інакше одна така задача не дала б обробити решту банку.
 """
 
 import re
 from pathlib import Path
 
+from geosolver.errors import GeosolverError
 from geosolver.model.state import ProblemState
 from geosolver.pipeline.pipeline import Pipeline
 
@@ -29,16 +33,21 @@ class BankRunner:
         summary.write_text(self._summary(results), encoding="utf-8")
         return summary
 
-    def _run_task(self, task) -> ProblemState:
-        """Одна задача: файл із розміткою й стан для підсумку."""
-        state = self._pipeline.run(task.text)
+    def _run_task(self, task) -> ProblemState | str:
+        """Одна задача: стан для підсумку й файл із розміткою, або причина відмови."""
+        try:
+            state = self._pipeline.run(task.text)
+        except GeosolverError as error:
+            self._progress(f"refused {task.number}: {error}")
+            return f"refused: {error}"
         (self._output_dir / f"{task.number:02d}.conllu").write_text(state.conllu, encoding="utf-8")
         self._progress(f"done {task.number}")
         return state
 
     def _summary(self, results: list) -> str:
         """Підсумковий файл: назва моделі й короткий опис кожної задачи."""
-        parts = [self._model_line(results[0][1])] if results else []
+        states = [state for _, state in results if isinstance(state, ProblemState)]
+        parts = [self._model_line(states[0])] if states else []
         parts += [self._entry(task, state) for task, state in results]
         return "\n".join(parts)
 
@@ -48,8 +57,10 @@ class BankRunner:
         return f"Model: {match.group(1).strip() if match else 'unknown'}"
 
     @staticmethod
-    def _entry(task, state: ProblemState) -> str:
-        """Опис однієї задачи разом із її розміткою."""
+    def _entry(task, state) -> str:
+        """Опис однієї задачи разом із її розміткою, або з причиною відмови."""
+        if isinstance(state, str):
+            return f"=== {task.number}: {task.text}\n# {state}"
         lines = [f"=== {task.number}: {task.text}"]
         if state.entities is not None:
             lines += [

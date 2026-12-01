@@ -1,5 +1,11 @@
-"""The demo bank and the whole problem bank on the committed UDPipe markup. The bank contains only tasks
-the system solves, so this is a regression test: it says nothing about problems the system has not seen."""
+"""Демо-банк і весь банк задач на закоміченій розмітці UDPipe.
+
+Банк містить лише те, що система розв'язує (або правильно відхиляє), тому це регресивний тест:
+він показує, що нічого не зламалося, і нічого не каже про задачі, яких система не бачила.
+
+Жоден збій коду не зараховується: він завжди означає дефект, на відміну від відмови.
+"""
+
 from pathlib import Path
 
 import pytest
@@ -18,7 +24,7 @@ BANK = BankReader(ROOT / "bank" / "tasks.xlsx").read()
 
 
 class NoService(ConlluSource):
-    """Stands for the service in a run that may use only the committed markup."""
+    """Замінює сервіс у прогоні, якому дозволено користуватися лише закоміченою розміткою."""
 
     identity = UDPipeSettings.load().model
 
@@ -42,3 +48,10 @@ def test_every_demo_task_is_solved(evaluator, task):
 def test_every_bank_task_is_solved(evaluator, task):
     result = evaluator.run([task])[0]
     assert result.verdict == "correct", result.detail
+
+
+def test_no_task_of_the_bank_crashes(evaluator):
+    """У банку не має бути ні збоїв, ні хибних відповідей: обидва означають дефект."""
+    counts = ControlEvaluator.counts(evaluator.run(BANK))
+    assert counts["crashed"] == 0
+    assert counts["wrong"] == 0

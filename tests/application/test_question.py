@@ -1,5 +1,8 @@
-"""The query written as a question. The markup is written by hand in the shape of Universal Dependencies,
-so the test fixes the behaviour of the rule and says nothing about how the service marks such a sentence."""
+"""Запит, записаний питанням.
+
+Розмітку написано вручну у форматі Universal Dependencies, тому тест фіксує поведінку правила й
+нічого не каже про те, як сервіс розмічає таке речення.
+"""
 from geosolver.analysis.extraction.conllu import ConlluReader
 from geosolver.analysis.extraction.draft import ProblemDraft
 from geosolver.analysis.extraction.mentions import MentionFinder

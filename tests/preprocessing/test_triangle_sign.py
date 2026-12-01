@@ -1,9 +1,12 @@
-"""The triangle sign (a triangle symbol before a name) is replaced by the word "triangle" in a case chosen
-from the text before it. This file keeps the UDPipe markup of 12 phrases written three ways (see
-scripts/compare_triangle_sign.py) and checks two things on it:
-  - the preprocessing produces exactly the text that was marked up as "correct";
-  - writing the word in a wrong case, or leaving it out, changes the result of the fact extraction.
-The 12 phrases are too few to say how often a wrong case breaks a real problem."""
+"""Знак трикутника перед назвою замінюється словом «трикутник» у відмінку, якого вимагає текст перед ним.
+
+Тут зібрано розмітку UDPipe для 12 фраз, записаних трьома способами, і перевіряються дві речі:
+
+* препроцесинг дає саме той текст, який був розмічений як правильний;
+* відмінок, записаний неправильно або не записаний узагалі, змінює результат видобування фактів.
+
+Дванадцяти фраз замало, щоб сказати, як часто неправильний відмінок ламає справжню задачу.
+"""
 import re
 from pathlib import Path
 

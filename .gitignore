@@ -11,3 +11,5 @@ data/cache/
 *.iml
 /data/reports/
 /.scratch/
+/tmp/
+/pytest-of-*/

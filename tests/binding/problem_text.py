@@ -1,8 +1,15 @@
+"""Запис зв'язаної задачі короткими рядками.
+
+`ProblemText` подає задачу так, щоб очікуваний результат тесту можна було записати одним рядком на
+кожен факт. Це робить тести зв'язування читабельними: видно, що саме перевіряється, без
+занурення в структуру класів.
+"""
+
 from geosolver.model.elements import Magnitude
 from geosolver.model.facts import Equation, Quantity, Sum
 from geosolver.model.statements import EquationFact, GroupRatio, Problem, Relation, ValueFact
 class ProblemText:
-    """Writes a bound problem as short strings, so a test can state the expected result in one line each."""
+    """Записує зв'язану задачу короткими рядками, щоб тест міг задати очікуваний результат одним рядком."""
     @classmethod
     def equations(cls, problem: Problem) -> set:
         return {cls._expression(fact.equation) for fact in problem.facts_of(EquationFact)}

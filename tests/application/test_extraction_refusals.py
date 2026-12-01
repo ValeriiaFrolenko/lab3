@@ -1,10 +1,16 @@
-"""A real bank markup is damaged in one way at a time. The extraction must refuse the text instead of
-ignoring what it does not understand."""
+"""Видобування мусить відмовити, а не промовчати.
+
+Справжню розмітку банку псують по одному способу за раз: додають невідоме слово, міняють
+прийменник, забирають слово, яке вводить відношення. В усіх випадках система мусить відмовити з
+поясненням, а не проігнорувати те, чого не зрозуміла: саме з проігнорованого слова беруться
+хибні відповіді.
+"""
+
 import pytest
 
+from geosolver.application.factory import ApplicationFactory
 from geosolver.errors import ExtractionError
 from tests.application.test_extraction import CASES, TASKS, SnapshotOnly
-from geosolver.application.factory import ApplicationFactory
 
 UNKNOWN = "{index}\txyz\txyz\t{upos}\t_\t_\t{head}\t{relation}\t_\t_"
 
@@ -16,7 +22,7 @@ def stages():
 
 
 def with_extra_word(conllu: str, upos: str, relation: str) -> str:
-    """Adds an unknown word that depends on the first word of the first sentence."""
+    """Додає невідоме слово, яке залежить від першого слова першого речення."""
     sentence, separator, rest = conllu.partition("\n\n")
     count = sum(1 for line in sentence.splitlines() if line.split("\t")[0].isdigit())
     extra = UNKNOWN.format(index=count + 1, upos=upos, head=1, relation=relation)
@@ -34,9 +40,9 @@ def test_an_unknown_word_is_never_ignored(stages, number, upos, relation):
 
 
 @pytest.mark.parametrize("number, word, replacement", [
-    (13, "з", "за"),  # "one of the sides" must not be read when the preposition is another one
-    (8, "до", "при"),  # "drawn to" with another preposition
-    (18, "між", "при"),  # "the angle between them"
+    (13, "з", "за"),  # «один з боків» не має читатися, якщо прийменник інший
+    (8, "до", "при"),  # «проведено до» з іншим прийменником
+    (18, "між", "при"),  # «кут між ними»
 ])
 def test_another_preposition_is_not_read_as_the_known_one(stages, number, word, replacement):
     analysis, extraction = stages

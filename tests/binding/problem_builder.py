@@ -1,11 +1,18 @@
+"""Побудова задачі зі скороченого опису.
+
+`ProblemBuilder` перетворює компактний запис із `problem_cases.json` на `Problem`. Це саме те, що
+видобування з тексту має дати пізніше; тут задача написана вручну, щоб перевірити розв'язувач і
+зв'язувач окремо від розбору мови.
+"""
+
 from geosolver.model.elements import Element, Magnitude, Pointer
 from geosolver.model.facts import Equation, Quantity, Reference, Sum
 from geosolver.model.statements import (
     Construction, EquationFact, GroupRatio, Problem, Query, Relation, TriangleClass, ValueFact,
 )
 class ProblemBuilder:
-    """Builds a Problem from the compact description used in problem_cases.json. This is what the extraction
-    from the text will produce later; here it is written by hand."""
+    """Будує `Problem` зі скороченого опису, який використовує `problem_cases.json`."""
+
     REFERENCES = {"seg": "segment", "ang": "angle"}
     @classmethod
     def build(cls, spec: dict) -> Problem:

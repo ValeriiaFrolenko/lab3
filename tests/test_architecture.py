@@ -1,12 +1,25 @@
+"""Тест архітектури: правила, які тримають код у формі.
+
+Перевіряються три твердження, і жодне з них не залежить від конкретної задачі:
+
+* немає вільних функцій — усе поведінково живе в класах, тож знайти відповідальність легко;
+* методи не довші за 20 рядків, а класи — за 150: довгий метод майже завжди робить кілька справ;
+* компонент імпортує лише дозволені компоненти. Кроки конвеєра залежать тільки від моделі й
+  інтерфейсу кроку, тому жоден крок не може знати інший; рушій записів не знає жодної мови записів.
+
+Останнє твердження й робить кроки взаємозамінними: його порушення не видно в поведінці одразу, але
+саме воно перетворює архітектуру на набір зв'язаних частин.
+"""
+
 import ast
 from pathlib import Path
+
 import pytest
+
 PACKAGE = Path(__file__).resolve().parents[1] / "geosolver"
 MAX_METHOD_LINES = 20
 MAX_CLASS_LINES = 150
-# Which components of the package a component may import. The errors module is allowed everywhere.
-# Steps of the pipeline (preprocessing, analysis.*) depend on the model and on the step interface only,
-# so no step can know another step. The record engine depends on nothing, so it knows no record language.
+# Які компоненти може імпортувати компонент. Модуль помилок дозволений усюди.
 ALLOWED_DEPENDENCIES = {
     "model": set(),
     "ontology": set(),
